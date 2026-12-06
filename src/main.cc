@@ -43,7 +43,7 @@
 #include <spdlog/spdlog.h>
 
 int MAXPAGES = 10*10;
-int IPPD = 1200;
+int IPPD = 3600;
 int ARRAYSIZE = (MAXPAGES * IPPD) + 10;
 
 char sdf_path[255], opened = 0, gpsav = 0, dashes[80], *color_file = NULL;

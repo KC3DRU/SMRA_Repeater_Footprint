@@ -64,3 +64,8 @@ output/
 utils/sdf/usgs2sdf/srtm2sdf
 utils/sdf/usgs2sdf/srtm2sdf-hd
 utils/sdf/usgs2sdf/usgs2sdf
+
+# Local data artifacts (not committed)
+demFiles/
+coverageMaps/
+SMRA_Repeaters/
