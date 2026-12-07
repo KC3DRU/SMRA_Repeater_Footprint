@@ -209,7 +209,8 @@ def main():
     add_text(1, "Modeling & software", 10, 181, 160, 7, size=12, bold=True)
     add_text(1,
              "Signal Server v4.0 (master 7f6242a), built from this repo.\n"
-             "  Model: ITM_LR (default) — farmland, dielectric ε = 15.0, ground σ = 0.005 S/m. dBm output mode; ERP in watts. -R 45. -res 3600.\n"
+             "  Model: ITM_LR (default) — farmland, dielectric ε = 15.0, ground σ = 0.005 S/m. dBm output mode; ERP in watts. -R 45.\n"
+             "  Resolution: -res 3600 (3600 pixels per degree — ~25–31 m per pixel at the sites' latitude).\n"
              "Wrapper: ./run_signal.sh — signalserver → .ppm → gdal_translate → GeoTIFF (EPSG:4326).\n"
              "Class-index builder: QGIS_scripts/build_intensity_rasters.py — nearest-.dcf palette decode → 4 classes (0..3) → single-band uint8 (255 = no coverage).\n"
              "QGIS 3.44.7 (PyQGIS) builds the project + report (QGIS_scripts/build_qgis.py, QGIS_scripts/build_report.py).\n"
@@ -230,7 +231,7 @@ def main():
         "South Mtn 440            440     100W  126ft  6ft",
         "EOC 146                  146      50W  100ft  6ft",
         "EOC 440                  440      50W  100ft  6ft",
-        "All: ITM_LR, -res 3600, -R 45, dBm mode. See each map page for exact lat/lon.",
+        "All: ITM_LR, -R 45, dBm mode. See 'Modeling & software' above for resolution (-res 3600, ~30 m/px).",
     ]
     add_text(1, "\n".join(spec_lines), 10, 262, page_w_mm - 20, 55, size=10, color=BODY_COLOR, font="Monospace")
 
@@ -241,7 +242,7 @@ def main():
         page_idx = 2 + idx
         add_text(page_idx, title, 10, 8, page_w_mm - 20, 14, size=18, bold=True)
         add_text(page_idx,
-                 f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft   ·   -res 3600 (3600 px/degree, ~25–31 m/px)",
+                 f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft",
                  10, 23, page_w_mm - 20, 6, size=10, color=META_COLOR)
 
         add_map(page_idx, ["60 - Repeater Sites", "70 - County Lines", ra_layer],
