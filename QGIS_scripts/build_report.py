@@ -30,13 +30,13 @@ COVER_SUBTITLE = "Southern Maryland Repeater Association"
 PAGE_W_IN, PAGE_H_IN = 11.0, 15.0
 
 COMBOS = [
-    ("Lambs Gap — 440 MHz",        "80 - Lambs Gap 443",        40.30553,  -77.006999,  440, 100, 140, 6, 3600, "Lambs Gap"),
-    ("3 Squares Hollow — 146 MHz", "80 - 3 Squares Hollow 146", 40.2215091, -77.5326261,  146, 100, 100, 6, 3600, "3 Squares Hollow"),
-    ("3 Squares Hollow — 440 MHz", "80 - 3 Squares Hollow 444", 40.2215091, -77.5326261,  440, 100, 100, 6, 3600, "3 Squares Hollow"),
-    ("South Mtn — 143 MHz",        "80 - South Mtn 143",        40.078253,  -77.223957,  143, 100, 126, 6, 3600, "South Mtn"),
-    ("South Mtn — 440 MHz",        "80 - South Mtn 440",        40.078253,  -77.223957,  440, 100, 126, 6, 3600, "South Mtn"),
-    ("EOC — 146 MHz",              "90 - EOC",                  40.212942,  -77.159674,  146,  50, 100, 6, 3600, "EOC (ref)"),
-    ("EOC — 440 MHz",              "91 - EOC 440",              40.212942,  -77.159674,  440,  50, 100, 6, 3600, "EOC (ref)"),
+    ("Lambs Gap — 440 MHz",        "80 - Lambs Gap 443",        40.30553,  -77.006999,  440, 100, 140, 6, "Lambs Gap"),
+    ("3 Squares Hollow — 146 MHz", "80 - 3 Squares Hollow 146", 40.2215091, -77.5326261,  146, 100, 100, 6, "3 Squares Hollow"),
+    ("3 Squares Hollow — 440 MHz", "80 - 3 Squares Hollow 444", 40.2215091, -77.5326261,  440, 100, 100, 6, "3 Squares Hollow"),
+    ("South Mtn — 143 MHz",        "80 - South Mtn 143",        40.078253,  -77.223957,  143, 100, 126, 6, "South Mtn"),
+    ("South Mtn — 440 MHz",        "80 - South Mtn 440",        40.078253,  -77.223957,  440, 100, 126, 6, "South Mtn"),
+    ("EOC — 146 MHz",              "90 - EOC",                  40.212942,  -77.159674,  146,  50, 100, 6, "EOC (ref)"),
+    ("EOC — 440 MHz",              "91 - EOC 440",              40.212942,  -77.159674,  440,  50, 100, 6, "EOC (ref)"),
 ]
 
 PALETTES = {
@@ -237,11 +237,11 @@ def main():
     footer(1)
 
     # ---------- combo pages ----------
-    for idx, (title, ra_layer, lat, lon, freq, erp, txh, rxh, res, site) in enumerate(COMBOS):
+    for idx, (title, ra_layer, lat, lon, freq, erp, txh, rxh, site) in enumerate(COMBOS):
         page_idx = 2 + idx
         add_text(page_idx, title, 10, 8, page_w_mm - 20, 14, size=18, bold=True)
         add_text(page_idx,
-                 f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft   ·   {res} m",
+                 f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft   ·   -res 3600 (3600 px/degree, ~25–31 m/px)",
                  10, 23, page_w_mm - 20, 6, size=10, color=META_COLOR)
 
         add_map(page_idx, ["60 - Repeater Sites", "70 - County Lines", ra_layer],
@@ -269,7 +269,7 @@ def main():
 
         add_text(page_idx,
                  f"This page shows the {title} coverage over the 8 PA counties. "
-                 "Rasters are 50% opacity; the strong class concentrates at the antenna. "
+                 "Coverage renders at full opacity (white background, no basemap); the strong class concentrates at the antenna. "
                  "See the legend page for the full provenance and reproduction steps.",
                  10, 226, page_w_mm - 20, 22, size=10, color=META_COLOR)
 
