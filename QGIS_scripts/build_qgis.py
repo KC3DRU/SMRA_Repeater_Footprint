@@ -4,7 +4,7 @@
 Run from repo root:  python3 QGIS_scripts/build_qgis.py
 
 Layers (bottom -> top), matching the prior project's layer panel conventions:
-  98 - Gray Basemap       (xyz hillshade tiles, 8-9x opacity ~0.8)
+  98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.8)
   91 - EOC 440             (SMRA_Repeaters/EOC_440.tif, opacity 0.5, hidden on open)
   90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5, hidden on open)
   80 - Lambs Gap 440 / 3 Squares Hollow 146 / 3 Squares Hollow 440 /
@@ -49,6 +49,7 @@ BUFFER_COLOR = (255, 255, 255)
 
 from qgis.core import (
     QgsApplication, QgsProject, QgsRasterLayer, QgsVectorLayer,
+    QgsHueSaturationFilter,
     QgsReferencedRectangle,
     QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsField,
     QgsFeature, QgsGeometry, QgsPointXY,
@@ -146,17 +147,21 @@ def build_project(project):
     if not COUNTY_GPKG.exists():
         raise SystemExit(f"Missing county lines: {COUNTY_GPKG} (run Phase A first)")
 
-    # ---- 98 - Gray hillshade basemap (bottom of panel)
+    # ---- 98 - OpenTopoMap gray basemap (bottom of panel)
     # NOTE: QGIS XYZ sources do not support the {s} subdomain template, so the
-    # URL uses a fixed endpoint (no subdomain). Grayscale hillshade so the
-    # colored coverage rasters pop on top.
+    # URL uses a fixed subdomain "a". Grayscale via raster hueSaturation filter
+    # (saturation=-100) so the colored coverage rasters pop on top.
     basemap = QgsRasterLayer(
-        "type=xyz&format=image/png&url=https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
+        "type=xyz&format=image/png&url=https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
         "98 - Gray Basemap",
         "wms",
     )
     if not basemap.isValid():
-        raise SystemExit("Failed to create CartoDB Positron basemap layer")
+        raise SystemExit("Failed to create OpenTopoMap basemap layer")
+    hf = basemap.hueSaturationFilter()
+    hf.setSaturation(-100)
+    hf.setOn(True)
+    hf.setInvertColors(False)
     basemap.setOpacity(0.8)  # modest opacity so coverage rasters show through
     project.addMapLayer(basemap, True)
 

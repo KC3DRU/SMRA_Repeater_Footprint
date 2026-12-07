@@ -4,7 +4,7 @@ Coverage maps for Southern Maryland Repeater Association (SMRA) repeaters, gener
 Signal Server propagation simulator (this repo, derived from the CloudRF Signal-Server project).
 
 **What this project makes:** 5 coverage GeoTIFFs (440 / 146 / 143 MHz, ~3600 m resolution, EPSG:4326)
-plus a QGIS project (`SMRA_Repeaters.qgz`) with a gray CartoDB Positron base map,
+plus a QGIS project (`SMRA_Repeaters.qgz`) with a grayscale OpenTopoMap base map,
 county lines, repeater sites, and the EOC reference layer.
 
 ## Quick start
@@ -26,7 +26,7 @@ Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCT
 
 | Layer | What it is |
 |-------|-----------|
-| 98 - Gray Basemap | CartoDB Positron light-gray XYZ tiles (`https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`), 80% opacity |
+| 98 - Gray Basemap | OpenTopoMap XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 80% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site regenerated at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, EPSG:4326) |
 | 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, EPSG:4326) |
 | 80 - Lambs Gap 440 | `SMRA_Repeaters/LambsGap_440.tif` |
@@ -45,7 +45,7 @@ Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000), white 1.2mm hal
 
 County gpkg provenance: `/home/rick/data/research/smraMap/data/boundaries.gpkg`, layer `pa_counties`, GEOID list in docs/REDO_INSTRUCTIONS.md.
 
-Base map: CartoDB Positron light-gray XYZ tiles (fixed subdomain `a`; QGIS XYZ sources don't support the `{s}` subdomain template).
+Base map: OpenTopoMap XYZ tiles, grayscale (saturation -100 raster filter), fixed subdomain `a` (QGIS XYZ sources don't support the `{s}` subdomain template).
 
 ## Credits / license
 

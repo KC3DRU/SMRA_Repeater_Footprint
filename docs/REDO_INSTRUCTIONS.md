@@ -72,7 +72,7 @@ QT_QPA_PLATFORM=offscreen python3 QGIS_scripts/build_qgis.py
 ```
 
 (the script sets the offscreen platform itself but exporting it does no harm).
-Requires the 5 GeoTIFFs above in `SMRA_Repeaters/`, the county gpkg (see below), `SMRA_Repeaters/EOC.tif` + `EOC_440.tif`, and network access for CartoDB Positron tiles.
+Requires the 5 GeoTIFFs above in `SMRA_Repeaters/`, the county gpkg (see below), `SMRA_Repeaters/EOC.tif` + `EOC_440.tif`, and network access for OpenTopoMap tiles.
 Outputs: `SMRA_Repeaters.qgz` and `SMRA_Repeaters/preview.png`.
 
 ## Opening / what's in the project
@@ -81,7 +81,7 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 
 | Layer | What it is |
 |-------|-----------|
-| 98 - Gray Basemap | CartoDB Positron light-gray XYZ tiles (`https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`), 80% opacity |
+| 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 80% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
 | 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
 | 80 - Lambs Gap 440 | `SMRA_Repeaters/LambsGap_440.tif` |
