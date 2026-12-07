@@ -8,6 +8,8 @@ plus a QGIS project (`SMRA_Repeaters.qgz`) with a grayscale OpenTopoMap base map
 county lines, repeater sites, the EOC reference layer, and coverage rasters drawn as
 single-hue stepped ramps (blue = Lambs Gap, orange = 3 Squares Hollow, red = South Mtn,
 purple = EOC) — dark red = strong signal, pale = weak.
+Signals below -110 dBm are cleared as no-coverage (nothing a typical HT/mobile can hear),
+and every layer starts collapsed in the legend so the cuts can be expanded on demand.
 
 ## Quick start
 
@@ -45,6 +47,7 @@ Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCT
 
 Repeater rasters are individually toggleable. On open, only the flagship South Mtn 143 projection plus
 the base map, sites and county lines are visible; all other layers are hidden but toggleable.
+All layers open collapsed in the legend — expand a layer to see its dBm classes.
 
 Key styles: raster opacity 0.5 (each layer); County labels: Sans Serif 17pt, weight 75, white 1.2mm halo;
 Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000), white 1.2mm halo; radio-tower marker (10 mm, dark-red fill + white stroke).
@@ -62,6 +65,9 @@ GeoTIFF (`<stem>_intensity.tif`, values 0..11, 255 = no coverage) by
 | Lambs Gap 443 | Blue | `#eaf3ff` → `#0a3a8c` |
 | 3 Squares Hollow 146/444 | Orange | `#fff2e3` → `#d64e00` |
 | South Mtn 143/440 (flagship) | Red | `#ffe5e1` → `#b81919` |
+
+Classes render as legend entries labelled "-110 dBm", "-100 dBm", ..., "0 dBm" (one per 10 dB band).
+Pixels decoded below -110 dBm are cleared to transparent (nothing usable to hear).
 | EOC (146/440) | Purple | `#f2e9fb` → `#5f2a86` |
 
 Note: the `.tif`s are the raw signalserver renders; the `._intensity.tif` files are derived build artifacts.

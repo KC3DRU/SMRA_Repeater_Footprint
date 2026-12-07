@@ -2,12 +2,17 @@
 """Build class-index rasters from the RGB coverage rasters.
 
 Reads each <stem>.tif + sibling <stem>.dcf palette, decodes each pixel's signal
-level by nearest-palette-color (packed-color LUT), quantizes the intensity to
-an integer class index (0..N_CLASSES-1, dark = strong), and writes
+level by nearest-palette-color (packed-color LUT), and writes
 SMRA_Repeaters/<stem>_intensity.tif:
 
-  single-band uint8, values 0..(N_CLASSES-1) for valid pixels, 255 = nodata,
-  same geotransform + EPSG:4326.
+  single-band uint8:
+    values 0..10 = class index (0 = weakest, 10 = strongest),
+    255 = no coverage (white background, plus anything decoded at or below
+    the -110 dBm cut).
+
+Class mapping (decoded palette level -> class):
+    -110 dBm -> 0, -100 -> 1, ..., -10 -> 10, 0 -> 11
+Levels below -110 are cleared (no ham-radio signal).
 
 Run from repo root:  python3 QGIS_scripts/build_intensity_rasters.py
 """
@@ -22,7 +27,8 @@ from osgeo import gdal
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "SMRA_Repeaters"
 
-N_CLASSES = 12
+CUT_DBM = -110
+N_CLASSES = 12  # -110 .. 0 dBm in 10 dB steps
 NODATA = 255
 
 STEMS = [
@@ -104,9 +110,9 @@ def build_one(stem):
         rgb = np.array([r, g, b], dtype=np.float32)
         d2 = ((cols - rgb) ** 2).sum(axis=1)
         nearest = int(np.argmin(d2))
-        intensity = float(np.clip((dbms[nearest] + 150.0) / 150.0, 0.0, 1.0))
-        # quantize 0.0..1.0 -> 0..N_CLASSES-1
-        lut[i] = float(min(N_CLASSES - 1, int(intensity * N_CLASSES)))
+        if dbms[nearest] < CUT_DBM:
+            continue  # decoded level below the cut -> no coverage
+        lut[i] = float((dbms[nearest] + 110) // 10)
 
     class_idx = lut[inv].reshape(H, W).astype(np.uint8)
 

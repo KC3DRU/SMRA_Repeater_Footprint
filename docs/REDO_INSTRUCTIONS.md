@@ -43,6 +43,7 @@ Common flags: `-erp 100 -rxh 6 -o SMRA_Repeaters/<BASE>` (ERP 100 W, rx height 6
 | South Mtn        | 40.078253 | -77.223957 | 440   | 126      | SouthMtn_440    |
 
 Output: `SMRA_Repeaters/<BASE>.tif` (+ `.ppm`, `.dcf`, `.tif.aux.xml`), each ~86 MB.
+(Intensity rasters are then derived by the builder step below; they do not overwrite the source `.tif`s.)
 
 Notes:
 - ERP is in **watts** (signalserver expects W, not dBW). 100 W ERP.
@@ -74,6 +75,8 @@ python3 QGIS_scripts/build_intensity_rasters.py
 Reads each projection + EOC `.tif` (+ its sibling `.dcf` palette), decodes each pixel's signal level
 (nearest palette color), quantizes to 12 integer classes (0 = weakest, 11 = strongest; 255 = no coverage),
 and writes `SMRA_Repeaters/<stem>_intensity.tif` (uint8, same geotransform + EPSG:4326).
+Pixels decoded below -110 dBm are cleared to 255 (no ham coverage). Each class is one 10 dB band:
+0 = -110 dBm ... 11 = 0 dBm.
 Skipped if the intensity tif is already newer than its source.
 
 ## QGIS project build
@@ -104,7 +107,8 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 | 70 - County Lines | `SMRA_Repeaters/county_lines.gpkg` — 8 PA counties, outline-only, Sans Serif 17pt bold labels |
 | 60 - Repeater Sites | `SMRA_Repeaters/repeater_sites.gpkg` — 3 points (Lambs Gap, 3 Squares Hollow, South Mtn), Sans Serif 12pt labels |
 
-Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render as single-hue stepped ramps (12 classes: pale → dark = weak → strong), 50% opacity.
+Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render as single-hue stepped ramps (12 classes, -110 dBm bottom to 0 dBm top: pale → dark = weak → strong; 50% opacity).
+Each class is labelled with its dBm value in the legend ("-110 dBm" .. "0 dBm") and every layer starts collapsed in the legend — expand one to see the cuts.
 Hue mapping: Lambs Gap = blue, 3 Squares Hollow = orange, South Mtn = red, EOC = purple. Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000) with a 1.2 mm white halo; county labels: Sans Serif 17pt, weight 75, 1.2 mm white halo; repeater markers: radio-tower SVG (10 mm, dark-red fill + white stroke).
 
 ## County gpkg provenance

@@ -164,7 +164,9 @@ def apply_ramp(layer, pale_hex, dark_hex, n_classes=12):
     """Attach a stepped single-hue paletted renderer: class index 0..N-1, pale=weak (0).
 
     Pixels arrive as uint8 class indices 0..N-1 (255 = nodata), so the renderer
-    matches exactly with no quantization mismatch.
+    matches exactly with no quantization mismatch. Each class label shows the
+    dBm value of that band ("-110 dBm" .. "0 dBm"), so the legend reads as a
+    signal-strength scale instead of raw class indices.
     """
     pale = _hex_rgb(pale_hex)
     dark = _hex_rgb(dark_hex)
@@ -172,7 +174,8 @@ def apply_ramp(layer, pale_hex, dark_hex, n_classes=12):
     for i in range(n_classes):
         t = i / (n_classes - 1) if n_classes > 1 else 1.0
         col = tuple(int(round(pale[j] + (dark[j] - pale[j]) * t)) for j in range(3))
-        classes.append(QgsPalettedRasterRenderer.Class(float(i), QColor(*col), str(i)))
+        dbm = -110 + 10 * i
+        classes.append(QgsPalettedRasterRenderer.Class(float(i), QColor(*col), f"{dbm} dBm"))
     # sip bindings reject a QgsRasterLayer here; create unbound and bind data provider
     renderer = QgsPalettedRasterRenderer(None, 1, classes)
     renderer.setInputBand(1)
@@ -434,6 +437,13 @@ def main():
     vs.setUseProjectScales(False)
     vs.setDefaultRotation(0.0)
 
+    # ---- collapse every layer in the legend: layers visible, classification hidden
+    for node in project.layerTreeRoot().findLayers():
+        try:
+            node.setExpanded(False)
+        except Exception as e:
+            print(f"WARNING: could not collapse node {node.nodeLayerId()}: {e}")
+
     project.write(str(OUT_QGZ))
     print(f"Project saved: {OUT_QGZ}")
 
@@ -455,7 +465,17 @@ def main():
             continue
         ltype = "raster" if layer.type() == 1 else "vector"
         print(f"  {layer.name():44s} type={ltype:6s} opacity={layer.opacity():.2f} "
-              f"visible={node.isVisible()}  crs={layer.crs().authid()}")
+              f"visible={node.isVisible()} expanded={node.isExpanded()}  crs={layer.crs().authid()}")
+        if layer.type() == 1 and hasattr(layer, "renderer") and layer.renderer() is not None:
+            r = layer.renderer()
+            if hasattr(r, "classes"):
+                try:
+                    cls = r.classes()
+                    if cls:
+                        lbl = [c.label for c in cls]
+                        print(f"    renderer={type(r).__name__}  classes={len(cls)}  labels=[{lbl[0]} .. {lbl[-1]}]")
+                except Exception:
+                    pass
 
     # ---- labels + marker verification from reloaded project
     def layer_by_name(name, src):
