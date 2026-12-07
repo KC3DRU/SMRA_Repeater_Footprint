@@ -6,12 +6,15 @@ level by nearest-palette-color (packed-color LUT), and writes
 SMRA_Repeaters/<stem>_intensity.tif:
 
   single-band uint8:
-    values 0..10 = class index (0 = weakest, 10 = strongest),
+    values 0..3 = class index (0 = weakest, 3 = strongest),
     255 = no coverage (white background, plus anything decoded at or below
     the -110 dBm cut).
 
-Class mapping (decoded palette level -> class):
-    -110 dBm -> 0, -100 -> 1, ..., -10 -> 10, 0 -> 11
+Class mapping (decoded palette level -> class), 4 classes x three 10 dB bands:
+    -110..-90 dBm -> 0   (Layer 0, "(-110) - (-90)")
+    -80..-60  dBm -> 1   (Layer 1, "(-80) - (-60)")
+    -50..-30  dBm -> 2   (Layer 2, "(-50) - (-30)")
+    -20..0    dBm -> 3   (Layer 3, "(-20) - (0)")
 Levels below -110 are cleared (no ham-radio signal).
 
 Run from repo root:  python3 QGIS_scripts/build_intensity_rasters.py
@@ -28,7 +31,7 @@ REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "SMRA_Repeaters"
 
 CUT_DBM = -110
-N_CLASSES = 12  # -110 .. 0 dBm in 10 dB steps
+N_CLASSES = 4  # 4 classes, one per 3-band (30 dB) grouping
 NODATA = 255
 
 STEMS = [
@@ -112,7 +115,7 @@ def build_one(stem):
         nearest = int(np.argmin(d2))
         if dbms[nearest] < CUT_DBM:
             continue  # decoded level below the cut -> no coverage
-        lut[i] = float((dbms[nearest] + 110) // 10)
+        lut[i] = float((dbms[nearest] + 110) // 30)
 
     class_idx = lut[inv].reshape(H, W).astype(np.uint8)
 

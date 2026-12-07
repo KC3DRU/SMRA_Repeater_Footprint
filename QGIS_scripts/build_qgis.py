@@ -160,22 +160,30 @@ def _hex_rgb(c):
     return [int(c[i:i+2], 16) for i in (0, 2, 4)]
 
 
-def apply_ramp(layer, pale_hex, dark_hex, n_classes=12):
+def _middle_class_color(i, pale, dark):
+    """Middle color of group i=0..3: color of old 12-class ramp class (3i+1),
+    i.e. the middle class of the 3-class grouping i*3..i*3+2."""
+    t = (3 * i + 1) / 11.0
+    return tuple(int(round(pale[j] + (dark[j] - pale[j]) * t)) for j in range(3))
+
+
+def apply_ramp(layer, pale_hex, dark_hex, n_classes=4):
     """Attach a stepped single-hue paletted renderer: class index 0..N-1, pale=weak (0).
 
     Pixels arrive as uint8 class indices 0..N-1 (255 = nodata), so the renderer
-    matches exactly with no quantization mismatch. Each class label shows the
-    dBm value of that band ("-110 dBm" .. "0 dBm"), so the legend reads as a
-    signal-strength scale instead of raw class indices.
+    matches exactly with no quantization mismatch. Each class color is the middle
+    color of its 3-class grouping (old 12-class ramp -> middle class of the group), and the
+    legend label reads as "Layer N, (bottom) - (top)" over the band covered.
     """
     pale = _hex_rgb(pale_hex)
     dark = _hex_rgb(dark_hex)
     classes = []
     for i in range(n_classes):
-        t = i / (n_classes - 1) if n_classes > 1 else 1.0
-        col = tuple(int(round(pale[j] + (dark[j] - pale[j]) * t)) for j in range(3))
-        dbm = -110 + 10 * i
-        classes.append(QgsPalettedRasterRenderer.Class(float(i), QColor(*col), f"{dbm} dBm"))
+        col = _middle_class_color(i, pale, dark)
+        bottom = -110 + 30 * i   # 3 classes x 10 dB per group = 30 dB per class
+        top = bottom + 20        # last level index label in the group: e.g. -90 for i=0
+        classes.append(QgsPalettedRasterRenderer.Class(
+            float(i), QColor(*col), f"Layer {i}, ({bottom}) - ({top})"))
     # sip bindings reject a QgsRasterLayer here; create unbound and bind data provider
     renderer = QgsPalettedRasterRenderer(None, 1, classes)
     renderer.setInputBand(1)

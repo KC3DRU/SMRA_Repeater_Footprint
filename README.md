@@ -56,19 +56,20 @@ Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000), white 1.2mm hal
 
 Each projection `.tif` (the RGB image signalserver writes) is decoded to its underlying signal level
 (nearest palette entry in the sibling `.dcf`) and re-written as a single-band **uint8 class index**
-GeoTIFF (`<stem>_intensity.tif`, values 0..11, 255 = no coverage) by
+GeoTIFF (`<stem>_intensity.tif`, values 0..3, 255 = no coverage) by
 `QGIS_scripts/build_intensity_rasters.py`. The layer draws that raster with a stepped
-`QgsPalettedRasterRenderer` — 12 classes, dark = strong, pale = weak, single hue per site:
+`QgsPalettedRasterRenderer` — 4 classes, dark = strong, pale = weak, single hue per site:
 
 | Site | Hue | Ramp (pale → dark) |
 |------|-----|---------------------|
 | Lambs Gap 443 | Blue | `#eaf3ff` → `#0a3a8c` |
 | 3 Squares Hollow 146/444 | Orange | `#fff2e3` → `#d64e00` |
 | South Mtn 143/440 (flagship) | Red | `#ffe5e1` → `#b81919` |
-
-Classes render as legend entries labelled "-110 dBm", "-100 dBm", ..., "0 dBm" (one per 10 dB band).
-Pixels decoded below -110 dBm are cleared to transparent (nothing usable to hear).
 | EOC (146/440) | Purple | `#f2e9fb` → `#5f2a86` |
+
+Each class groups 3 of the original 10 dB bands (30 dB per class); the class color is the middle color of
+the grouping and the label reads e.g. "Layer 0, (-110) - (-90)". Pixels decoded below -110 dBm are cleared
+to transparent (nothing usable to hear).
 
 Note: the `.tif`s are the raw signalserver renders; the `._intensity.tif` files are derived build artifacts.
 

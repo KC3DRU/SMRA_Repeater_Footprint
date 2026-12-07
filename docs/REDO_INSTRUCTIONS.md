@@ -73,10 +73,10 @@ python3 QGIS_scripts/build_intensity_rasters.py
 ```
 
 Reads each projection + EOC `.tif` (+ its sibling `.dcf` palette), decodes each pixel's signal level
-(nearest palette color), quantizes to 12 integer classes (0 = weakest, 11 = strongest; 255 = no coverage),
+(nearest palette color), quantizes to 4 integer classes (0 = weakest "(-110) - (-90)", 3 = strongest "(-20) - (0)"; 255 = no coverage),
 and writes `SMRA_Repeaters/<stem>_intensity.tif` (uint8, same geotransform + EPSG:4326).
-Pixels decoded below -110 dBm are cleared to 255 (no ham coverage). Each class is one 10 dB band:
-0 = -110 dBm ... 11 = 0 dBm.
+Pixels decoded below -110 dBm are cleared to 255 (no ham coverage). Each class groups 3 of the original
+10 dB bands (one class per 30 dB): -110 -> 0, -100 -> 0, -90 -> 0, -80 -> 1, ..., 0 -> 3.
 Skipped if the intensity tif is already newer than its source.
 
 ## QGIS project build
@@ -97,18 +97,18 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 | Layer | What it is |
 |-------|-----------|
 | 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
-| 91 - EOC 440 | `SMRA_Repeaters/EOC_440_intensity.tif` — purple ramp, 12 classes, 50% opacity |
-| 90 - EOC | `SMRA_Repeaters/EOC_intensity.tif` — purple ramp, 12 classes, 50% opacity |
-| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440_intensity.tif` — blue ramp, 12 classes, 50% opacity |
-| 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146_intensity.tif` — orange ramp, 12 classes, 50% opacity |
-| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440_intensity.tif` — orange ramp, 12 classes, 50% opacity |
-| 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143_intensity.tif` — red ramp (flagship), 12 classes, 50% opacity |
-| 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440_intensity.tif` — red ramp, 12 classes, 50% opacity |
+| 91 - EOC 440 | `SMRA_Repeaters/EOC_440_intensity.tif` — purple ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
+| 90 - EOC | `SMRA_Repeaters/EOC_intensity.tif` — purple ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
+| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440_intensity.tif` — blue ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
+| 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146_intensity.tif` — orange ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
+| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440_intensity.tif` — orange ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
+| 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143_intensity.tif` — red ramp (flagship), 4 classes (middle color of 3-band grouping), 50% opacity |
+| 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440_intensity.tif` — red ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
 | 70 - County Lines | `SMRA_Repeaters/county_lines.gpkg` — 8 PA counties, outline-only, Sans Serif 17pt bold labels |
 | 60 - Repeater Sites | `SMRA_Repeaters/repeater_sites.gpkg` — 3 points (Lambs Gap, 3 Squares Hollow, South Mtn), Sans Serif 12pt labels |
 
-Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render as single-hue stepped ramps (12 classes, -110 dBm bottom to 0 dBm top: pale → dark = weak → strong; 50% opacity).
-Each class is labelled with its dBm value in the legend ("-110 dBm" .. "0 dBm") and every layer starts collapsed in the legend — expand one to see the cuts.
+Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render as single-hue stepped ramps (4 classes, each covering a 10-dB x 3 = 30 dB band: pale → dark = weak → strong; 50% opacity).
+Each class legend label reads "Layer N, (A) - (B)" over its band (e.g. "Layer 0, (-110) - (-90)"); every layer starts collapsed in the legend — expand one to see the cuts.
 Hue mapping: Lambs Gap = blue, 3 Squares Hollow = orange, South Mtn = red, EOC = purple. Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000) with a 1.2 mm white halo; county labels: Sans Serif 17pt, weight 75, 1.2 mm white halo; repeater markers: radio-tower SVG (10 mm, dark-red fill + white stroke).
 
 ## County gpkg provenance
