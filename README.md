@@ -26,7 +26,16 @@ QT_QPA_PLATFORM=offscreen python3 QGIS_scripts/build_qgis.py
 
 # 4. Open SMRA_Repeaters.qgz in QGIS
 
+# 5. Build the US Ledger print report (PDF, one page per combo + legend page)
+python3 QGIS_scripts/build_report.py
 ```
+
+## Print report
+
+`python3 QGIS_scripts/build_report.py` produces `SMRA_Repeaters/SMRA_Repeater_Coverage_Report.pdf`,
+a US Ledger (11 x 15 in) report: a cover page, a legend/provenance page, and one page per site x frequency
+combination (map zoomed to contain the 8 PA counties, rasters at full opacity, no basemap for contrast).
+Footers carry KC3DRU, the current date, and the Pi.Dev / Inkling-2-Mini attribution.
 
 Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCTIONS.md](docs/REDO_INSTRUCTIONS.md)
 

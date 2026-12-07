@@ -4,7 +4,7 @@
 Run from repo root:  python3 QGIS_scripts/build_qgis.py
 
 Layers (bottom -> top), matching the prior project's layer panel conventions:
-  98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.33)
+  98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.20)
   91 - EOC 440             (SMRA_Repeaters/EOC_440_intensity.tif, stepped purple ramp, opacity 0.5, hidden on open)
   90 - EOC                  (SMRA_Repeaters/EOC_intensity.tif, stepped purple ramp, opacity 0.5, hidden on open)
   80 - Lambs Gap 443 / 3 Squares Hollow 146 / 3 Squares Hollow 444 /
@@ -219,7 +219,7 @@ def build_project(project):
     hf.setSaturation(-100)
     hf.setOn(True)
     hf.setInvertColors(False)
-    basemap.setOpacity(0.33)  # 33% opacity so coverage rasters show through
+    basemap.setOpacity(0.20)  # 20% opacity so coverage rasters show through
     project.addMapLayer(basemap, True)
 
     # ---- 90 - EOC raster
