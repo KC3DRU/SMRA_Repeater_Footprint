@@ -65,6 +65,17 @@ Outputs: `SMRA_Repeaters/EOC.tif` and `SMRA_Repeaters/EOC_440.tif` (+ siblings).
 references them as the `90 - EOC` / `91 - EOC 440` reference rasters (WGS84, 50% opacity,
 hidden on open) and does NOT overwrite them.
 
+## Class-index intensity rasters
+
+```bash
+python3 QGIS_scripts/build_intensity_rasters.py
+```
+
+Reads each projection + EOC `.tif` (+ its sibling `.dcf` palette), decodes each pixel's signal level
+(nearest palette color), quantizes to 12 integer classes (0 = weakest, 11 = strongest; 255 = no coverage),
+and writes `SMRA_Repeaters/<stem>_intensity.tif` (uint8, same geotransform + EPSG:4326).
+Skipped if the intensity tif is already newer than its source.
+
 ## QGIS project build
 
 ```bash
@@ -72,7 +83,8 @@ QT_QPA_PLATFORM=offscreen python3 QGIS_scripts/build_qgis.py
 ```
 
 (the script sets the offscreen platform itself but exporting it does no harm).
-Requires the 5 GeoTIFFs above in `SMRA_Repeaters/`, the county gpkg (see below), `SMRA_Repeaters/EOC.tif` + `EOC_440.tif`, and network access for OpenTopoMap tiles.
+Requires: the 7 intensity GeoTIFFs in `SMRA_Repeaters/` (built above), the county gpkg (see below), and
+network access for OpenTopoMap tiles.
 Outputs: `SMRA_Repeaters.qgz` and `SMRA_Repeaters/preview.png`.
 
 ## Opening / what's in the project
@@ -82,17 +94,18 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 | Layer | What it is |
 |-------|-----------|
 | 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
-| 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
-| 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
-| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440.tif` |
-| 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146.tif` |
-| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440.tif` |
-| 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143.tif` |
-| 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440.tif` |
+| 91 - EOC 440 | `SMRA_Repeaters/EOC_440_intensity.tif` — purple ramp, 12 classes, 50% opacity |
+| 90 - EOC | `SMRA_Repeaters/EOC_intensity.tif` — purple ramp, 12 classes, 50% opacity |
+| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440_intensity.tif` — blue ramp, 12 classes, 50% opacity |
+| 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146_intensity.tif` — orange ramp, 12 classes, 50% opacity |
+| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440_intensity.tif` — orange ramp, 12 classes, 50% opacity |
+| 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143_intensity.tif` — red ramp (flagship), 12 classes, 50% opacity |
+| 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440_intensity.tif` — red ramp, 12 classes, 50% opacity |
 | 70 - County Lines | `SMRA_Repeaters/county_lines.gpkg` — 8 PA counties, outline-only, Sans Serif 17pt bold labels |
 | 60 - Repeater Sites | `SMRA_Repeaters/repeater_sites.gpkg` — 3 points (Lambs Gap, 3 Squares Hollow, South Mtn), Sans Serif 12pt labels |
 
-Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render at 50% opacity. Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000) with a 1.2 mm white halo; county labels: Sans Serif 17pt, weight 75, 1.2 mm white halo; repeater markers: radio-tower SVG (10 mm, dark-red fill + white stroke).
+Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render as single-hue stepped ramps (12 classes: pale → dark = weak → strong), 50% opacity.
+Hue mapping: Lambs Gap = blue, 3 Squares Hollow = orange, South Mtn = red, EOC = purple. Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000) with a 1.2 mm white halo; county labels: Sans Serif 17pt, weight 75, 1.2 mm white halo; repeater markers: radio-tower SVG (10 mm, dark-red fill + white stroke).
 
 ## County gpkg provenance
 

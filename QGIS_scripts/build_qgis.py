@@ -5,10 +5,13 @@ Run from repo root:  python3 QGIS_scripts/build_qgis.py
 
 Layers (bottom -> top), matching the prior project's layer panel conventions:
   98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.33)
-  91 - EOC 440             (SMRA_Repeaters/EOC_440.tif, opacity 0.5, hidden on open)
-  90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5, hidden on open)
+  91 - EOC 440             (SMRA_Repeaters/EOC_440_intensity.tif, stepped purple ramp, opacity 0.5, hidden on open)
+  90 - EOC                  (SMRA_Repeaters/EOC_intensity.tif, stepped purple ramp, opacity 0.5, hidden on open)
   80 - Lambs Gap 443 / 3 Squares Hollow 146 / 3 Squares Hollow 444 /
-       South Mtn 143 / South Mtn 440   (5 individually toggleable GeoTIFFs, opacity 0.5)
+       South Mtn 143 / South Mtn 440   (5 individually toggleable intensity GeoTIFFs, opacity 0.5)
+       Rasters are single-band "intensity" GeoTIFFs (see QGIS_scripts/build_intensity_rasters.py),
+       drawn with a stepped paletted renderer — single-hue per site, dark = strong, pale = weak:
+         Blue = Lambs Gap | Orange = 3 Squares Hollow | Red = South Mtn | Purple = EOC (Flagship = South Mtn)
   70 - County Lines         (SMRA_Repeaters/county_lines.gpkg, 17pt bold labels, EPSG:3857)
   60 - Repeater Sites       (3 points, 12pt bold labels, EPSG:3857)
 
@@ -21,20 +24,32 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "SMRA_Repeaters"
-EOC_TIF = REPO / "SMRA_Repeaters" / "EOC.tif"
-EOC_440_TIF = REPO / "SMRA_Repeaters" / "EOC_440.tif"
+EOC_TIF = REPO / "SMRA_Repeaters" / "EOC_intensity.tif"
+EOC_440_TIF = REPO / "SMRA_Repeaters" / "EOC_440_intensity.tif"
 OUT_QGZ = REPO / "SMRA_Repeaters.qgz"
 PREVIEW_PNG = OUT_DIR / "preview.png"
 COUNTY_GPKG = OUT_DIR / "county_lines.gpkg"
 SITES_GPKG = OUT_DIR / "repeater_sites.gpkg"
 
 RASTERS = [
-    ("Lambs Gap 443",        "LambsGap_440.tif"),
-    ("3 Squares Hollow 146", "3SquaresHollow_146.tif"),
-    ("3 Squares Hollow 444", "3SquaresHollow_440.tif"),
-    ("South Mtn 143",        "SouthMtn_143.tif"),
-    ("South Mtn 440",        "SouthMtn_440.tif"),
+    ("Lambs Gap 443",        "LambsGap_440_intensity.tif"),
+    ("3 Squares Hollow 146", "3SquaresHollow_146_intensity.tif"),
+    ("3 Squares Hollow 444", "3SquaresHollow_440_intensity.tif"),
+    ("South Mtn 143",        "SouthMtn_143_intensity.tif"),
+    ("South Mtn 440",        "SouthMtn_440_intensity.tif"),
 ]
+
+# single-hue stepped palettes: pale = weak, dark = strong. Site hue mapping:
+#   Blue = Lambs Gap, Orange = 3 Squares Hollow, Red = South Mtn, Purple = EOC.
+PALETTES = {
+    "Lambs Gap 443":        ("#eaf3ff", "#0a3a8c"),
+    "3 Squares Hollow 146": ("#fff2e3", "#d64e00"),
+    "3 Squares Hollow 444": ("#fff2e3", "#d64e00"),
+    "South Mtn 143":        ("#ffe5e1", "#b81919"),
+    "South Mtn 440":        ("#ffe5e1", "#b81919"),
+    "EOC":                  ("#f2e9fb", "#5f2a86"),
+    "EOC 440":              ("#f2e9fb", "#5f2a86"),
+}
 
 # one point per named repeater
 SITES = [
@@ -57,6 +72,7 @@ from qgis.core import (
     QgsTextBufferSettings, QgsSingleSymbolRenderer, QgsSymbol,
     QgsSimpleMarkerSymbolLayer, QgsSvgMarkerSymbolLayer, QgsSimpleLineSymbolLayer,
     QgsMapSettings, QgsMapRendererSequentialJob, QgsVectorFileWriter, Qgis,
+    QgsPalettedRasterRenderer,
 )
 from PyQt5.QtGui import QColor, QFont
 from PyQt5.QtCore import QSize, QVariant
@@ -138,6 +154,36 @@ def ensure_county_3857():
     print(f"County layer re-saved in EPSG:3857 (was {src.crs().authid()})")
 
 
+
+def _hex_rgb(c):
+    c = c.lstrip("#")
+    return [int(c[i:i+2], 16) for i in (0, 2, 4)]
+
+
+def apply_ramp(layer, pale_hex, dark_hex, n_classes=12):
+    """Attach a stepped single-hue paletted renderer: class index 0..N-1, pale=weak (0).
+
+    Pixels arrive as uint8 class indices 0..N-1 (255 = nodata), so the renderer
+    matches exactly with no quantization mismatch.
+    """
+    pale = _hex_rgb(pale_hex)
+    dark = _hex_rgb(dark_hex)
+    classes = []
+    for i in range(n_classes):
+        t = i / (n_classes - 1) if n_classes > 1 else 1.0
+        col = tuple(int(round(pale[j] + (dark[j] - pale[j]) * t)) for j in range(3))
+        classes.append(QgsPalettedRasterRenderer.Class(float(i), QColor(*col), str(i)))
+    # sip bindings reject a QgsRasterLayer here; create unbound and bind data provider
+    renderer = QgsPalettedRasterRenderer(None, 1, classes)
+    renderer.setInputBand(1)
+    try:
+        renderer.setInput(layer.dataProvider())
+    except Exception:
+        pass
+    renderer.setOpacity(0.5)  # 50% opacity, same as the previous renderer path
+    layer.setRenderer(renderer)
+
+
 def build_project(project):
     for l in list(project.mapLayers().values()):
         project.removeMapLayer(l.id())
@@ -171,6 +217,7 @@ def build_project(project):
         if not eoc.isValid():
             raise SystemExit(f"Invalid EOC raster: {EOC_TIF}")
         eoc.setOpacity(0.5)
+        apply_ramp(eoc, *PALETTES["EOC"])
         project.addMapLayer(eoc, True)
     else:
         print(f"WARNING: EOC raster missing: {EOC_TIF}")
@@ -181,6 +228,7 @@ def build_project(project):
         if not eoc440.isValid():
             raise SystemExit(f"Invalid EOC 440 raster: {EOC_440_TIF}")
         eoc440.setOpacity(0.5)
+        apply_ramp(eoc440, *PALETTES["EOC 440"])
         project.addMapLayer(eoc440, True)
     else:
         print(f"WARNING: EOC 440 raster missing: {EOC_440_TIF}")
@@ -196,6 +244,7 @@ def build_project(project):
         if not r.isValid():
             raise SystemExit(f"Invalid raster: {path}")
         r.setOpacity(0.5)
+        apply_ramp(r, *PALETTES[label])
         project.addMapLayer(r, True)
         rasters.append(r)
 

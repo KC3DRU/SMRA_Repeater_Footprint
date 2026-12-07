@@ -3,9 +3,11 @@
 Coverage maps for Southern Maryland Repeater Association (SMRA) repeaters, generated with the
 Signal Server propagation simulator (this repo, derived from the CloudRF Signal-Server project).
 
-**What this project makes:** 5 coverage GeoTIFFs (440 / 146 / 143 MHz, ~3600 m resolution, EPSG:4326)
+**What this project makes:** 5 coverage GeoTIFFs (443 / 146 / 143 MHz, ~3600 m resolution, EPSG:4326)
 plus a QGIS project (`SMRA_Repeaters.qgz`) with a grayscale OpenTopoMap base map,
-county lines, repeater sites, and the EOC reference layer.
+county lines, repeater sites, the EOC reference layer, and coverage rasters drawn as
+single-hue stepped ramps (blue = Lambs Gap, orange = 3 Squares Hollow, red = South Mtn,
+purple = EOC) — dark red = strong signal, pale = weak.
 
 ## Quick start
 
@@ -14,10 +16,14 @@ county lines, repeater sites, and the EOC reference layer.
 ./run_signal.sh -lat 40.30553 -lon -77.006999 -f 440 -txh 140 -erp 100 -rxh 6 -o SMRA_Repeaters/LambsGap_440
 # ... (run the other 4 in the same style)
 
-# 2. Build the QGIS project
+# 2. Build class-index intensity rasters (decodes each raster's .dcf palette)
+python3 QGIS_scripts/build_intensity_rasters.py
+
+# 3. Build the QGIS project
 QT_QPA_PLATFORM=offscreen python3 QGIS_scripts/build_qgis.py
 
-# 3. Open SMRA_Repeaters.qgz in QGIS
+# 4. Open SMRA_Repeaters.qgz in QGIS
+
 ```
 
 Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCTIONS.md](docs/REDO_INSTRUCTIONS.md)
@@ -27,21 +33,38 @@ Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCT
 | Layer | What it is |
 |-------|-----------|
 | 98 - Gray Basemap | OpenTopoMap XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
-| 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site regenerated at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, EPSG:4326) |
-| 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, EPSG:4326) |
-| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440.tif` |
-| 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146.tif` |
-| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440.tif` |
-| 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143.tif` |
-| 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440.tif` |
+| 91 - EOC 440 | `SMRA_Repeaters/EOC_440_intensity.tif` — EOC site at 440 MHz; class-indexed intensity raster, purple ramp, 50% opacity |
+| 90 - EOC | `SMRA_Repeaters/EOC_intensity.tif` — EOC site at 146 MHz; class-indexed intensity raster, purple ramp, 50% opacity |
+| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440_intensity.tif` — blue ramp (dark = strong), 50% opacity |
+| 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146_intensity.tif` — orange ramp, 50% opacity |
+| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440_intensity.tif` — orange ramp, 50% opacity |
+| 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143_intensity.tif` — red ramp (flagship), 50% opacity |
+| 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440_intensity.tif` — red ramp, 50% opacity |
 | 70 - County Lines | `SMRA_Repeaters/county_lines.gpkg` — 8 PA counties (outline only) |
 | 60 - Repeater Sites | `SMRA_Repeaters/repeater_sites.gpkg` — 3 points |
 
 Repeater rasters are individually toggleable. On open, only the flagship South Mtn 143 projection plus
 the base map, sites and county lines are visible; all other layers are hidden but toggleable.
 
-Key styles: raster opacity 0.5 (projections + EOC); County labels: Sans Serif 17pt, weight 75, white 1.2mm halo;
+Key styles: raster opacity 0.5 (each layer); County labels: Sans Serif 17pt, weight 75, white 1.2mm halo;
 Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000), white 1.2mm halo; radio-tower marker (10 mm, dark-red fill + white stroke).
+
+## How the raster layers render
+
+Each projection `.tif` (the RGB image signalserver writes) is decoded to its underlying signal level
+(nearest palette entry in the sibling `.dcf`) and re-written as a single-band **uint8 class index**
+GeoTIFF (`<stem>_intensity.tif`, values 0..11, 255 = no coverage) by
+`QGIS_scripts/build_intensity_rasters.py`. The layer draws that raster with a stepped
+`QgsPalettedRasterRenderer` — 12 classes, dark = strong, pale = weak, single hue per site:
+
+| Site | Hue | Ramp (pale → dark) |
+|------|-----|---------------------|
+| Lambs Gap 443 | Blue | `#eaf3ff` → `#0a3a8c` |
+| 3 Squares Hollow 146/444 | Orange | `#fff2e3` → `#d64e00` |
+| South Mtn 143/440 (flagship) | Red | `#ffe5e1` → `#b81919` |
+| EOC (146/440) | Purple | `#f2e9fb` → `#5f2a86` |
+
+Note: the `.tif`s are the raw signalserver renders; the `._intensity.tif` files are derived build artifacts.
 
 County gpkg provenance: `/home/rick/data/research/smraMap/data/boundaries.gpkg`, layer `pa_counties`, GEOID list in docs/REDO_INSTRUCTIONS.md.
 
