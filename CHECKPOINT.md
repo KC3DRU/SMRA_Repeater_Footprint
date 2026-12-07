@@ -16,6 +16,7 @@
 - (done 2026-12-06) WP6 — EOC regenerated: SMRA_Repeaters/EOC.tif; 7 legacy EOC files scratched (see LOG.md task log) — gray CartoDB Positron basemap (working xyz pattern), red repeater labels, radio-tower marker, county buffer 1.2mm, flagship visibility (visible: basemap + sites + county + South Mtn 143; everything else hidden)
 
 ## Remaining
+- (done 2026-12-06 22:05) WP7 — EOC 440 added; README/REDO/qgz updated; committed 200b112
 - Verify WP5 output (reload verification from disk, preview render)
 - README/docs touch-up (basemap mention, 143 flagship visibility)
 - Final commit(s) (LOG.md, README, QGIS_scripts, qgz, docs, briefs, .gitignore stray artifacts)

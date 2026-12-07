@@ -56,6 +56,7 @@ Also: redo instructions doc + README + local commits.
 - [x] 3c. Final reviewer fixes (WP5 done) — CartoDB Positron basemap, red repeater labels, radio-tower marker, county buffer, flagship visibility (143 only visible)
 - [x] 5. Final commit(s) — QGIS fixes + EOC regen committed in d3d5b6c (follow-up commit pending)
 - [x] 7. EOC regenerated (WP6 done) — new SMRA_Repeaters/EOC.tif (146 MHz, 100 ft, 50 W, rx 6 ft); 7 legacy EOC artifacts scratched; qgz rebuilt
+- [x] 8. EOC 440 MHz layer added (WP7 done) — SMRA_Repeaters/EOC_440.tif; layer 91 - EOC 440 (hidden on open); README/REDO/qgz updated
 - [ ] 6. Final report (pending user review of findings)
 
 ## Propagation findings (for user review)
