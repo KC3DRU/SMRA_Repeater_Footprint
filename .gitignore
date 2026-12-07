@@ -69,3 +69,9 @@ utils/sdf/usgs2sdf/usgs2sdf
 demFiles/
 coverageMaps/
 SMRA_Repeaters/
+
+# Stray QGIS runtime artifacts
+symbology-style.db
+
+# Python bytecode
+__pycache__/

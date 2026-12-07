@@ -1,0 +1,26 @@
+# CHECKPOINT — SMRA Repeaters (2026-12-02, updated 2026-12-06)
+
+## Done
+- Local commit 8d18d6f of starting state
+- Coordinates resolved (Lambs Gap, 3 Squares Hollow, South Mtn)
+- 5 projections generated (LambsGap_440, 3SquaresHollow_146, 3SquaresHollow_440, SouthMtn_143, SouthMtn_440); all "=== Complete ==="
+- QGIS project built + preview rendered (initial state)
+- Worker 3: README.md + docs/REDO_INSTRUCTIONS.md drafted
+- Worker 4: reviewer fixes (county re-saved EPSG:3857; sites 3857; view extent=county; 0.5 opacity projections+EOC; OpenTopoMap replaced w/ broken Esri World Hillshade (404s); star markers + bold labels w/ 1.2mm buffer)
+- Propagation analysis (lead): decoded rasters to dBm; 3SH/SouthMtn directional stats; EOC weak-site analysis
+
+## In progress
+- Worker 5 (t3x, WP5): final fixes — gray CartoDB Positron basemap (working xyz pattern), red repeater labels, radio-tower marker, county buffer 1.2mm, flagship visibility (visible: basemap + sites + county + South Mtn 143; everything else hidden)
+
+## Remaining
+- Verify WP5 output (reload verification from disk, preview render)
+- README/docs touch-up (basemap mention, 143 flagship visibility)
+- Final commit(s) (LOG.md, README, QGIS_scripts, qgz, docs, briefs, .gitignore stray artifacts)
+- Final report to user (3 propagation questions + checklist)
+
+## Artifacts
+- SMRA_Repeaters/ (gitignored: tifs, ppm, dcf, gpkg, preview.png)
+- QGIS_scripts/build_qgis.py (repo: regenerates qgz headlessly)
+- QGIS_scripts/radio-tower.svg (SVG marker)
+- SMRA_Repeaters.qgz (repo root)
+- LOG.md, CHECKPOINT.md, briefs/WP1-WP5, docs/REDO_INSTRUCTIONS.md, README.md
