@@ -232,33 +232,38 @@ def main():
     # ---------- combo pages ----------
     for idx, (title, ra_layer, lat, lon, freq, erp, txh, rxh, site) in enumerate(COMBOS):
         page_idx = 3 + idx
-        add_text(page_idx, title, 10, 6, page_w_mm - 20, 11, size=16, bold=True)
+        add_text(page_idx, title, 10, 6, page_w_mm - 20, 10, size=16, bold=True)
         add_text(page_idx,
                  f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft",
-                 10, 18, page_w_mm - 20, 5, size=10, color=META_COLOR)
+                 10, 17.5, page_w_mm - 20, 5, size=10, color=META_COLOR)
 
+        # map frame aspect matches the county extent, so the full 8-county map is visible
+        COUNTY_ASPECT = 247.8 / 141.9
+        map_w = page_w_mm - 20
+        map_h = map_w / COUNTY_ASPECT
         add_map(page_idx, ["60 - Repeater Sites", "70 - County Lines", ra_layer],
-                10, 26, page_w_mm - 20, 132)
+                10, 24, map_w, map_h)
 
-        # class strip
-        add_text(page_idx, "CLASSES:", 10, 162, 26, 8, size=10, bold=True)
+        # class strip (compact)
+        strip_y = 24 + map_h + 3.5
+        add_text(page_idx, "CLASSES:", 10, strip_y, 26, 8, size=10, bold=True)
         pale_hex, dark_hex = PALETTES[site]
         cols = class_colors(pale_hex, dark_hex)
         for k in range(4):
             lx = 40 + k * 58
             lbl = QgsLayoutItemLabel.create(layout)
             lbl.setText("■")
-            lbl.setFixedSize(QgsLayoutSize(6, 6, Qgis.LayoutUnit.Millimeters))
-            lbl.setPos(scene_of(page_idx, lx, 162.3))
+            lbl.setFixedSize(QgsLayoutSize(5.5, 5.5, Qgis.LayoutUnit.Millimeters))
+            lbl.setPos(scene_of(page_idx, lx, strip_y + 0.9))
             lbl.setFont(QFont("Sans Serif", 10, QFont.Bold))
             lbl.setFontColor(QColor(*cols[k]))
             layout.addItem(lbl)
             add_text(page_idx, f"Layer {k}\n({LAYER_CLASS_BOUNDS[k][0]}) - ({LAYER_CLASS_BOUNDS[k][1]})",
-                     lx + 7.5, 162, 50, 13, size=10, color=BODY_COLOR)
+                     lx + 7, strip_y, 48, 10.5, size=10, color=BODY_COLOR)
 
         add_text(page_idx,
                  "Dark = strong, pale = weak. White = no coverage. Below -110 dBm cleared.",
-                 10, 178, page_w_mm - 20, 5, size=10, color=META_COLOR, align=Qt.AlignCenter)
+                 10, strip_y + 21.5, page_w_mm - 20, 5, size=10, color=META_COLOR, align=Qt.AlignCenter)
 
         footer(page_idx)
 
