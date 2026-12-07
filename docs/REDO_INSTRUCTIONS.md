@@ -96,7 +96,7 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 
 | Layer | What it is |
 |-------|-----------|
-| 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
+| 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 20% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440_intensity.tif` — purple ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
 | 90 - EOC | `SMRA_Repeaters/EOC_intensity.tif` — purple ramp, 4 classes (middle color of 3-band grouping), 50% opacity |
 | 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440_intensity.tif` — blue ramp, 4 classes (middle color of 3-band grouping), 50% opacity |

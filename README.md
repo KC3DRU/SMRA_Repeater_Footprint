@@ -1,6 +1,6 @@
 # SMRA Repeaters (Signal Server propagation maps)
 
-Coverage maps for Southern Maryland Repeater Association (SMRA) repeaters, generated with the
+Coverage maps for South Mountain Radio Amateurs (SMRA, N3TWT.org) repeaters, generated with the
 Signal Server propagation simulator (this repo, derived from the CloudRF Signal-Server project).
 
 **What this project makes:** 5 coverage GeoTIFFs (443 / 146 / 143 MHz, ~3600 m resolution, EPSG:4326)
@@ -26,14 +26,14 @@ QT_QPA_PLATFORM=offscreen python3 QGIS_scripts/build_qgis.py
 
 # 4. Open SMRA_Repeaters.qgz in QGIS
 
-# 5. Build the US Ledger print report (PDF, one page per combo + legend page)
+# 5. Build the US Letter print report (PDF, one page per combo + legend page)
 python3 QGIS_scripts/build_report.py
 ```
 
 ## Print report
 
 `python3 QGIS_scripts/build_report.py` produces `SMRA_Repeaters/SMRA_Repeater_Coverage_Report.pdf`,
-a US Ledger (11 x 15 in) report: a cover page, a legend/provenance page, and one page per site x frequency
+a US Letter (8.5 x 11 in) report: a cover page, a legend/provenance page, and one page per site x frequency
 combination (map zoomed to contain the 8 PA counties, rasters at full opacity, no basemap for contrast).
 Footers carry KC3DRU, the current date, and the Pi.Dev / Inkling-2-Mini attribution.
 
@@ -43,7 +43,7 @@ Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCT
 
 | Layer | What it is |
 |-------|-----------|
-| 98 - Gray Basemap | OpenTopoMap XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
+| 98 - Gray Basemap | OpenTopoMap XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 20% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440_intensity.tif` — EOC site at 440 MHz; class-indexed intensity raster, purple ramp, 50% opacity |
 | 90 - EOC | `SMRA_Repeaters/EOC_intensity.tif` — EOC site at 146 MHz; class-indexed intensity raster, purple ramp, 50% opacity |
 | 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440_intensity.tif` — blue ramp (dark = strong), 50% opacity |

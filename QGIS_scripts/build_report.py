@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the SMRA Repeater Coverage report (US Ledger, 11 x 15 in) in QGIS.
+"""Build the SMRA Repeater Coverage report (US Letter, 8.5 x 11 in) in QGIS.
 
-Pages (US Ledger, 11 in wide x 15 in high, portrait):
+Pages (US Letter, 8.5 in wide x 11 in high, portrait):
   page 1 - cover (title, callsign, date, repo URL)
   page 2 - legend, classes & levels, full modeling specs, software & provenance
   pages 3-9 - one page per repeater/freq combination (map zooms to contain the 8 counties)
@@ -23,11 +23,10 @@ REPO_URL = "https://github.com/KC3DRU/SMRA_Repeater_Footprint.git"
 PI_URL = "https://pi.dev"
 
 COVER_TITLE = "SMRA Repeater Coverage"
-COVER_SUBTITLE = "Southern Maryland Repeater Association"
+COVER_SUBTITLE = "South Mountain Radio Amateurs · N3TWT.org"
 
-# US Ledger, portrait (11 in wide x 15 in high). 2 US Letter pages of area is NOT the same as
-# 11 x 15; we use 11 x 15 exactly as requested.
-PAGE_W_IN, PAGE_H_IN = 11.0, 15.0
+# US Letter, portrait (8.5 in wide x 11 in high).
+PAGE_W_IN, PAGE_H_IN = 8.5, 11.0
 
 COMBOS = [
     ("Lambs Gap — 440 MHz",        "80 - Lambs Gap 443",        40.30553,  -77.006999,  440, 100, 140, 6, "Lambs Gap"),
@@ -161,41 +160,41 @@ def main():
                  size=10, color=META_COLOR, align=Qt.AlignCenter)
 
     # ---------- page 1: cover ----------
-    add_text(0, COVER_TITLE, 10, 30, page_w_mm - 20, 28, size=34, bold=True,
+    add_text(0, COVER_TITLE, 10, 24, page_w_mm - 20, 22, size=28, bold=True,
              color=H_TEXT_COLOR, align=Qt.AlignCenter)
-    add_text(0, COVER_SUBTITLE, 10, 60, page_w_mm - 20, 10, size=14,
+    add_text(0, COVER_SUBTITLE, 10, 50, page_w_mm - 20, 10, size=12,
              color=META_COLOR, align=Qt.AlignCenter)
-    add_text(0, f"Prepared by {CALLSIGN}   ·   {REPORT_DATE}", 10, 76, page_w_mm - 20, 12,
-             size=16, bold=True, color=H_TEXT_COLOR, align=Qt.AlignCenter)
-    add_text(0, f"Public repository:\n{REPO_URL}", 10, 94, page_w_mm - 20, 14,
+    add_text(0, f"Prepared by {CALLSIGN}   ·   {REPORT_DATE}", 10, 66, page_w_mm - 20, 12,
+             size=14, bold=True, color=H_TEXT_COLOR, align=Qt.AlignCenter)
+    add_text(0, f"Public repository:\n{REPO_URL}", 10, 82, page_w_mm - 20, 14,
              size=12, color=(60, 90, 140), align=Qt.AlignCenter)
     add_text(0,
-             "Coverage maps for the Southern Maryland Repeater Association repeater sites,\n"
+             "Coverage maps for the South Mountain Radio Amateurs repeater sites,\n"
              "computed with the Signal Server propagation simulator and rendered in QGIS.",
-             10, 120, page_w_mm - 20, 22, size=13, color=BODY_COLOR, align=Qt.AlignCenter)
+             10, 102, page_w_mm - 20, 20, size=12, color=BODY_COLOR, align=Qt.AlignCenter)
     footer(0)
 
     # ---------- page 2: legend / reference ----------
-    add_text(1, "Legend & Reference", 10, 10, page_w_mm - 20, 16, size=22, bold=True)
-    add_text(1, "What this report is", 10, 30, 120, 7, size=12, bold=True)
+    add_text(1, "Legend & Reference", 10, 8, page_w_mm - 20, 13, size=19, bold=True)
+    add_text(1, "What this report is", 10, 24, 120, 6, size=11, bold=True)
     add_text(1,
-             "This report shows propagation-model predictions for the Southern Maryland "
+             "This report shows propagation-model predictions for the South Mountain Radio Amateurs "
              "repeater sites. Signal Server computed per-site, per-frequency coverage; QGIS renders it as a layered map. "
              "One page per site × frequency combination shows the coverage zoomed to contain the 8 PA counties.",
-             10, 39, page_w_mm - 20, 17, size=10, color=BODY_COLOR)
+             10, 30, page_w_mm - 20, 13, size=10, color=BODY_COLOR)
 
-    add_text(1, "Layers", 10, 60, 120, 7, size=12, bold=True)
+    add_text(1, "Layers", 10, 47, 120, 6, size=11, bold=True)
     add_text(1,
-             "98 - Gray Basemap — OpenTopoMap USGS tiles, grayscale (saturation -100 filter), 20% opacity.\n"
+             "98 - Gray Basemap — OpenTopoMap XYZ tiles, grayscale (saturation -100 filter), 20% opacity.\n"
              "60 - Repeater Sites — 3 points; red 12pt labels, radio-tower marker.\n"
              "70 - County Lines — 8 PA counties (outline), 17pt bold labels, white halo.\n"
              "80 - Lambs Gap 443 / 3 Squares Hollow 146 / 3 Squares Hollow 444 / South Mtn 143 / South Mtn 440 — class-indexed coverage rasters, single-hue stepped ramps (50% opacity; blue = Lambs Gap, orange = 3 Squares Hollow, red = South Mtn).\n"
              "90 - EOC / 91 - EOC 440 — EOC reference rasters (purple ramp, hidden on open).\n"
              "Flagship: South Mtn 143 visible on open; every other raster hidden but toggleable.\n"
              "Report pages show the propagation raster(s) on white, with county lines and repeater sites — no basemap — for maximum contrast.",
-             10, 68, page_w_mm - 20, 47, size=10, color=BODY_COLOR)
+             10, 53, page_w_mm - 20, 52, size=10, color=BODY_COLOR)
 
-    add_text(1, "Classes & levels", 10, 119, 120, 7, size=12, bold=True)
+    add_text(1, "Classes & levels", 10, 108, 120, 6, size=11, bold=True)
     add_text(1,
              "4 stepped classes; each class groups three 10 dB bands (30 dB per class). Darker = stronger.\n"
              "Class 0 — Layer 0, (-110) - (-90)  (palest)  true dBm ≈ [-110, -80)\n"
@@ -204,9 +203,9 @@ def main():
              "Class 3 — Layer 3, (-20) - (0)  (darkest)  true dBm ≈ [-20, +10)\n"
              "Pixels below -110 dBm are cleared to no coverage; white = no coverage.\n"
              "Each class color is the middle color of its 3-band grouping. See the strip on each map page for swatches.",
-             10, 126, page_w_mm - 20, 48, size=10, color=BODY_COLOR)
+             10, 114, page_w_mm - 20, 30, size=10, color=BODY_COLOR)
 
-    add_text(1, "Modeling & software", 10, 181, 160, 7, size=12, bold=True)
+    add_text(1, "Propagation Modeling & Software", 10, 148, 160, 6, size=11, bold=True)
     add_text(1,
              "Signal Server v4.0 (master 7f6242a), built from this repo.\n"
              "  Model: ITM_LR (default) — farmland, dielectric ε = 15.0, ground σ = 0.005 S/m. dBm output mode; ERP in watts. -R 45.\n"
@@ -219,9 +218,9 @@ def main():
              "County boundaries: smra_coverage project data (pa_counties) — 8-county GEOID subset.\n"
              "LLM: Inkling-2-Mini (local), orchestrated on Pi.Dev — https://pi.dev.\n"
              f"Repo: {REPO_URL}",
-             10, 188, page_w_mm - 20, 62, size=10, color=BODY_COLOR)
+             10, 154, page_w_mm - 20, 50, size=10, color=BODY_COLOR)
 
-    add_text(1, "Modeling specs — every combination", 10, 255, 160, 7, size=12, bold=True)
+    add_text(1, "Modeling specs — every combination", 10, 208, 160, 6, size=11, bold=True)
     spec_lines = [
         "Combo                    Freq    ERP   txh   rxh",
         "Lambs Gap 443            440     100W  140ft  6ft",
@@ -231,25 +230,25 @@ def main():
         "South Mtn 440            440     100W  126ft  6ft",
         "EOC 146                  146      50W  100ft  6ft",
         "EOC 440                  440      50W  100ft  6ft",
-        "All: ITM_LR, -R 45, dBm mode. See 'Modeling & software' above for resolution (-res 3600, ~30 m/px).",
+        "All: ITM_LR, -R 45, dBm mode. See 'Propagation Modeling & Software' above for resolution (-res 3600, ~30 m/px).",
     ]
-    add_text(1, "\n".join(spec_lines), 10, 262, page_w_mm - 20, 55, size=10, color=BODY_COLOR, font="Monospace")
+    add_text(1, "\n".join(spec_lines), 10, 214, page_w_mm - 20, 40, size=10, color=BODY_COLOR, font="Monospace")
 
     footer(1)
 
     # ---------- combo pages ----------
     for idx, (title, ra_layer, lat, lon, freq, erp, txh, rxh, site) in enumerate(COMBOS):
         page_idx = 2 + idx
-        add_text(page_idx, title, 10, 8, page_w_mm - 20, 14, size=18, bold=True)
+        add_text(page_idx, title, 10, 8, page_w_mm - 20, 12, size=16, bold=True)
         add_text(page_idx,
                  f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft",
-                 10, 23, page_w_mm - 20, 6, size=10, color=META_COLOR)
+                 10, 22, page_w_mm - 20, 5, size=10, color=META_COLOR)
 
         add_map(page_idx, ["60 - Repeater Sites", "70 - County Lines", ra_layer],
-                10, 32, page_w_mm - 20, 150)
+                10, 30, page_w_mm - 20, 112)
 
         # class strip
-        add_text(page_idx, "CLASSES:", 10, 190, 28, 8, size=10, bold=True)
+        add_text(page_idx, "CLASSES:", 10, 148, 28, 8, size=10, bold=True)
         pale_hex, dark_hex = PALETTES[site]
         cols = class_colors(pale_hex, dark_hex)
         for k in range(4):
@@ -257,22 +256,22 @@ def main():
             lbl = QgsLayoutItemLabel.create(layout)
             lbl.setText("■")
             lbl.setFixedSize(QgsLayoutSize(6, 6, Qgis.LayoutUnit.Millimeters))
-            lbl.setPos(scene_of(page_idx, lx, 190.3))
+            lbl.setPos(scene_of(page_idx, lx, 148.3))
             lbl.setFont(QFont("Sans Serif", 10, QFont.Bold))
             lbl.setFontColor(QColor(*cols[k]))
             layout.addItem(lbl)
             add_text(page_idx, f"Layer {k}\n({LAYER_CLASS_BOUNDS[k][0]}) - ({LAYER_CLASS_BOUNDS[k][1]})",
-                     lx + 7.5, 190, 47, 12, size=10, color=BODY_COLOR)
+                     lx + 7.5, 148, 47, 12, size=10, color=BODY_COLOR)
 
         add_text(page_idx,
                  "Dark = strong, pale = weak. White = no coverage. Below -110 dBm cleared.",
-                 10, 210, page_w_mm - 20, 6, size=10, color=META_COLOR, align=Qt.AlignCenter)
+                 10, 164, page_w_mm - 20, 5, size=10, color=META_COLOR, align=Qt.AlignCenter)
 
         add_text(page_idx,
                  f"This page shows the {title} coverage over the 8 PA counties. "
                  "Coverage renders at full opacity (white background, no basemap); the strong class concentrates at the antenna. "
                  "See the legend page for the full provenance and reproduction steps.",
-                 10, 226, page_w_mm - 20, 22, size=10, color=META_COLOR)
+                 10, 175, page_w_mm - 20, 18, size=10, color=META_COLOR)
 
         footer(page_idx)
 
