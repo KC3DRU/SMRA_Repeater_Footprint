@@ -7,7 +7,7 @@ Layers (bottom -> top), matching the prior project's layer panel conventions:
   98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.33)
   91 - EOC 440             (SMRA_Repeaters/EOC_440.tif, opacity 0.5, hidden on open)
   90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5, hidden on open)
-  80 - Lambs Gap 440 / 3 Squares Hollow 146 / 3 Squares Hollow 440 /
+  80 - Lambs Gap 443 / 3 Squares Hollow 146 / 3 Squares Hollow 444 /
        South Mtn 143 / South Mtn 440   (5 individually toggleable GeoTIFFs, opacity 0.5)
   70 - County Lines         (SMRA_Repeaters/county_lines.gpkg, 17pt bold labels, EPSG:3857)
   60 - Repeater Sites       (3 points, 12pt bold labels, EPSG:3857)
@@ -29,9 +29,9 @@ COUNTY_GPKG = OUT_DIR / "county_lines.gpkg"
 SITES_GPKG = OUT_DIR / "repeater_sites.gpkg"
 
 RASTERS = [
-    ("Lambs Gap 440",        "LambsGap_440.tif"),
+    ("Lambs Gap 443",        "LambsGap_440.tif"),
     ("3 Squares Hollow 146", "3SquaresHollow_146.tif"),
-    ("3 Squares Hollow 440", "3SquaresHollow_440.tif"),
+    ("3 Squares Hollow 444", "3SquaresHollow_440.tif"),
     ("South Mtn 143",        "SouthMtn_143.tif"),
     ("South Mtn 440",        "SouthMtn_440.tif"),
 ]

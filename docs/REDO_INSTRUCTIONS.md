@@ -84,9 +84,9 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 | 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
 | 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
-| 80 - Lambs Gap 440 | `SMRA_Repeaters/LambsGap_440.tif` |
+| 80 - Lambs Gap 443 | `SMRA_Repeaters/LambsGap_440.tif` |
 | 80 - 3 Squares Hollow 146 | `SMRA_Repeaters/3SquaresHollow_146.tif` |
-| 80 - 3 Squares Hollow 440 | `SMRA_Repeaters/3SquaresHollow_440.tif` |
+| 80 - 3 Squares Hollow 444 | `SMRA_Repeaters/3SquaresHollow_440.tif` |
 | 80 - South Mtn 143 | `SMRA_Repeaters/SouthMtn_143.tif` |
 | 80 - South Mtn 440 | `SMRA_Repeaters/SouthMtn_440.tif` |
 | 70 - County Lines | `SMRA_Repeaters/county_lines.gpkg` — 8 PA counties, outline-only, Sans Serif 17pt bold labels |
