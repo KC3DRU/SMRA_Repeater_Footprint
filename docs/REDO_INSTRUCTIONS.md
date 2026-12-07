@@ -81,7 +81,7 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 
 | Layer | What it is |
 |-------|-----------|
-| 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 80% opacity |
+| 98 - Gray Basemap | OpenTopoMap light-gray XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
 | 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, WGS84) |
 | 80 - Lambs Gap 440 | `SMRA_Repeaters/LambsGap_440.tif` |
@@ -92,7 +92,7 @@ Open `SMRA_Repeaters.qgz` in QGIS. Layers (bottom → top):
 | 70 - County Lines | `SMRA_Repeaters/county_lines.gpkg` — 8 PA counties, outline-only, Sans Serif 17pt bold labels |
 | 60 - Repeater Sites | `SMRA_Repeaters/repeater_sites.gpkg` — 3 points (Lambs Gap, 3 Squares Hollow, South Mtn), Sans Serif 12pt labels |
 
-Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render at 50% opacity. Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000) with a 1.2 mm white halo; county labels: Sans Serif 17pt, weight 75, 1.2 mm white halo; repeater markers: radio-tower SVG (5 mm, dark-red fill + white stroke).
+Project CRS: EPSG:3857. Repeater rasters are individually toggleable. On open only the flagship South Mtn 143 projection plus the base map, repeater sites and county lines are visible; all other layers are hidden but toggleable. Rasters render at 50% opacity. Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000) with a 1.2 mm white halo; county labels: Sans Serif 17pt, weight 75, 1.2 mm white halo; repeater markers: radio-tower SVG (10 mm, dark-red fill + white stroke).
 
 ## County gpkg provenance
 

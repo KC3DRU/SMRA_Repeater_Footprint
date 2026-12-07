@@ -4,7 +4,7 @@
 Run from repo root:  python3 QGIS_scripts/build_qgis.py
 
 Layers (bottom -> top), matching the prior project's layer panel conventions:
-  98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.8)
+  98 - Gray Basemap       (OpenTopoMap XYZ tiles, saturation=-100 grayscale, opacity 0.33)
   91 - EOC 440             (SMRA_Repeaters/EOC_440.tif, opacity 0.5, hidden on open)
   90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5, hidden on open)
   80 - Lambs Gap 440 / 3 Squares Hollow 146 / 3 Squares Hollow 440 /
@@ -162,7 +162,7 @@ def build_project(project):
     hf.setSaturation(-100)
     hf.setOn(True)
     hf.setInvertColors(False)
-    basemap.setOpacity(0.8)  # modest opacity so coverage rasters show through
+    basemap.setOpacity(0.33)  # 33% opacity so coverage rasters show through
     project.addMapLayer(basemap, True)
 
     # ---- 90 - EOC raster
@@ -258,7 +258,7 @@ def build_project(project):
         raise SystemExit(f"Missing radio tower SVG: {svg_path}")
     marker = QgsSvgMarkerSymbolLayer(str(svg_path))
     marker.setPath(str(svg_path))
-    marker.setSize(5.0)  # mm
+    marker.setSize(10.0)  # mm
     marker.setSizeUnit(Qgis.RenderUnit.Millimeters)
     marker.setFillColor(QColor(127, 29, 29))  # dark red fill
     marker.setStrokeColor(QColor(255, 255, 255))  # white stroke so it pops on gray

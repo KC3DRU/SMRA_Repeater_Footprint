@@ -26,7 +26,7 @@ Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCT
 
 | Layer | What it is |
 |-------|-----------|
-| 98 - Gray Basemap | OpenTopoMap XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 80% opacity |
+| 98 - Gray Basemap | OpenTopoMap XYZ tiles (`https://a.tile.opentopomap.org/{z}/{x}/{y}.png`), saturation=-100 grayscale filter, 33% opacity |
 | 91 - EOC 440 | `SMRA_Repeaters/EOC_440.tif` — EOC site regenerated at 440 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, EPSG:4326) |
 | 90 - EOC | `SMRA_Repeaters/EOC.tif` — EOC site at 146 MHz (100 ft / 50 W ERP / rx 6 ft, ~86 MB, EPSG:4326) |
 | 80 - Lambs Gap 440 | `SMRA_Repeaters/LambsGap_440.tif` |
@@ -41,7 +41,7 @@ Repeater rasters are individually toggleable. On open, only the flagship South M
 the base map, sites and county lines are visible; all other layers are hidden but toggleable.
 
 Key styles: raster opacity 0.5 (projections + EOC); County labels: Sans Serif 17pt, weight 75, white 1.2mm halo;
-Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000), white 1.2mm halo; radio-tower marker (5 mm, dark-red fill + white stroke).
+Repeater labels: Sans Serif 12pt, weight 75, RED text (#ff0000), white 1.2mm halo; radio-tower marker (10 mm, dark-red fill + white stroke).
 
 County gpkg provenance: `/home/rick/data/research/smraMap/data/boundaries.gpkg`, layer `pa_counties`, GEOID list in docs/REDO_INSTRUCTIONS.md.
 
