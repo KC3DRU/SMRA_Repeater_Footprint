@@ -5,7 +5,8 @@ Run from repo root:  python3 QGIS_scripts/build_qgis.py
 
 Layers (bottom -> top), matching the prior project's layer panel conventions:
   98 - Gray Basemap       (xyz hillshade tiles, 8-9x opacity ~0.8)
-  90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5)
+  91 - EOC 440             (SMRA_Repeaters/EOC_440.tif, opacity 0.5, hidden on open)
+  90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5, hidden on open)
   80 - Lambs Gap 440 / 3 Squares Hollow 146 / 3 Squares Hollow 440 /
        South Mtn 143 / South Mtn 440   (5 individually toggleable GeoTIFFs, opacity 0.5)
   70 - County Lines         (SMRA_Repeaters/county_lines.gpkg, 17pt bold labels, EPSG:3857)
@@ -21,6 +22,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "SMRA_Repeaters"
 EOC_TIF = REPO / "SMRA_Repeaters" / "EOC.tif"
+EOC_440_TIF = REPO / "SMRA_Repeaters" / "EOC_440.tif"
 OUT_QGZ = REPO / "SMRA_Repeaters.qgz"
 PREVIEW_PNG = OUT_DIR / "preview.png"
 COUNTY_GPKG = OUT_DIR / "county_lines.gpkg"
@@ -168,6 +170,16 @@ def build_project(project):
     else:
         print(f"WARNING: EOC raster missing: {EOC_TIF}")
 
+    # ---- 91 - EOC 440 raster (same site, 440 MHz)
+    if EOC_440_TIF.exists():
+        eoc440 = QgsRasterLayer(str(EOC_440_TIF), "91 - EOC 440")
+        if not eoc440.isValid():
+            raise SystemExit(f"Invalid EOC 440 raster: {EOC_440_TIF}")
+        eoc440.setOpacity(0.5)
+        project.addMapLayer(eoc440, True)
+    else:
+        print(f"WARNING: EOC 440 raster missing: {EOC_440_TIF}")
+
     # ---- 80 - repeater rasters (individually toggleable)
     rasters = []
     for label, tif in RASTERS:
@@ -295,7 +307,7 @@ def compute_extent():
         else:
             rect.combineExtentWith(r)  # mutates in place
 
-    for tif in [EOC_TIF] + [OUT_DIR / t for _, t in RASTERS]:
+    for tif in [EOC_TIF, EOC_440_TIF] + [OUT_DIR / t for _, t in RASTERS]:
         if not tif.exists():
             continue
         r = QgsRasterLayer(str(tif), "probe")
