@@ -5,7 +5,7 @@ Run from repo root:  python3 QGIS_scripts/build_qgis.py
 
 Layers (bottom -> top), matching the prior project's layer panel conventions:
   98 - Gray Basemap       (xyz hillshade tiles, 8-9x opacity ~0.8)
-  90 - EOC                  (coverageMaps/smraEOC.tif, opacity 0.5)
+  90 - EOC                  (SMRA_Repeaters/EOC.tif, opacity 0.5)
   80 - Lambs Gap 440 / 3 Squares Hollow 146 / 3 Squares Hollow 440 /
        South Mtn 143 / South Mtn 440   (5 individually toggleable GeoTIFFs, opacity 0.5)
   70 - County Lines         (SMRA_Repeaters/county_lines.gpkg, 17pt bold labels, EPSG:3857)
@@ -20,7 +20,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "SMRA_Repeaters"
-EOC_TIF = REPO / "coverageMaps" / "smraEOC.tif"
+EOC_TIF = REPO / "SMRA_Repeaters" / "EOC.tif"
 OUT_QGZ = REPO / "SMRA_Repeaters.qgz"
 PREVIEW_PNG = OUT_DIR / "preview.png"
 COUNTY_GPKG = OUT_DIR / "county_lines.gpkg"

@@ -10,7 +10,10 @@
 - Propagation analysis (lead): decoded rasters to dBm; 3SH/SouthMtn directional stats; EOC weak-site analysis
 
 ## In progress
-- Worker 5 (t3x, WP5): final fixes — gray CartoDB Positron basemap (working xyz pattern), red repeater labels, radio-tower marker, county buffer 1.2mm, flagship visibility (visible: basemap + sites + county + South Mtn 143; everything else hidden)
+- (done 2026-12-06 20:52) WP5 + WP6
+
+## Completed late additions
+- (done 2026-12-06) WP6 — EOC regenerated: SMRA_Repeaters/EOC.tif; 7 legacy EOC files scratched (see LOG.md task log) — gray CartoDB Positron basemap (working xyz pattern), red repeater labels, radio-tower marker, county buffer 1.2mm, flagship visibility (visible: basemap + sites + county + South Mtn 143; everything else hidden)
 
 ## Remaining
 - Verify WP5 output (reload verification from disk, preview render)

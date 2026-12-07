@@ -54,7 +54,8 @@ Also: redo instructions doc + README + local commits.
 - [x] 3b. Reviewer fixes — WP4 done (t3x, WP4-DONE): county gpkg re-saved in 3857; sites re-saved 3857; default view extent = county extent; 0.5 opacity on all 5 projections + EOC; OpenTopoMap replaced with Esri World Hillshade (98 - Gray Basemap, 0.8); star markers + bold labels with 1.2mm buffer; preview.png re-rendered (2000x1595)
 - [x] 4. README.md + docs/REDO_INSTRUCTIONS.md drafted (Worker 3)
 - [x] 3c. Final reviewer fixes (WP5 done) — CartoDB Positron basemap, red repeater labels, radio-tower marker, county buffer, flagship visibility (143 only visible)
-- [ ] 5. Final commit(s) — after user review
+- [x] 5. Final commit(s) — QGIS fixes + EOC regen committed in d3d5b6c (follow-up commit pending)
+- [x] 7. EOC regenerated (WP6 done) — new SMRA_Repeaters/EOC.tif (146 MHz, 100 ft, 50 W, rx 6 ft); 7 legacy EOC artifacts scratched; qgz rebuilt
 - [ ] 6. Final report (pending user review of findings)
 
 ## Propagation findings (for user review)
