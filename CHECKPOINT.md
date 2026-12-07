@@ -28,3 +28,10 @@
 - QGIS_scripts/radio-tower.svg (SVG marker)
 - SMRA_Repeaters.qgz (repo root)
 - LOG.md, CHECKPOINT.md, briefs/WP1-WP5, docs/REDO_INSTRUCTIONS.md, README.md
+
+## Added 2026-12-07 (ramps + cut at -110 dBm)
+- build_intensity_rasters.py: decoded palette levels below -110 dBm are cleared (no coverage); kept levels (-110..0) map to classes 0..11, one class per 10 dB band
+- build_qgis.py: 12-class stepped ramp, classes labelled "-110 dBm" .. "0 dBm" in the legend; every layer starts collapsed in the legend (expanded=False)
+- Preview re-rendered; visibility flags unchanged (flagship South Mtn 143 visible; others hidden)
+- 11:19 3D: ramp rebuilt at 11:11 as class-index rasters (single-pixel white at antenna cell = cosmetic)
+- 2026-12-07 13:52: -110 cut + dBm labels + collapsed layers committed (40022c9)
