@@ -114,6 +114,20 @@ the CalTopo GeoTIFF exports (`export_caltopo.py`, RGBA, alpha 0 on nodata). The 
 warped to **EPSG:3857** (CalTopo's Map Sheet importer requires it) and re-validated after each run;
 the sites GeoJSON carries a `title` property (the field CalTopo uses for labels) alongside `name`.
 
+### Importing into CalTopo
+
+Two different flows — the TIFFs must go through **Map Sheets**, not the **Import** button on the
+Map Objects side bar (that one only accepts GPX/KML/GeoJSON, and a TIFF there gives
+*"Sorry, no importable features were found."*).
+
+1. **Rasters** — in CalTopo: `+ Add` → **Map Sheet** → pick a `*_propagation.tif` → name it →
+   Save. The file carries real geo-info (EPSG:3857, RGBA, alpha 0 on nodata), so it should align
+   automatically. A TIFF that really doesn't align after the upload is a bug report to CalTopo
+   (`help@caltopo.com`), not something to "fix" by re-exporting.
+2. **Sites** — `Import` (Map Objects side bar) → pick `Repeater_Sites.geojson`. The `title`
+   property supplies the labels; the 4 markers land in the Marker folder.
+
+
 ---
 
 ## 📁 Repo layout

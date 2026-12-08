@@ -68,3 +68,12 @@ Phase: export files for the CalTopo map (user will import tomorrow AM).
   single-hue ramps; 9.3 grayscale OpenTopo basemap; 9.4 project conventions; 9.5 layout-path
   multipage report; 9.6 smraMap-style page composition; 9.7 RGBA GeoTIFF + GeoJSON exports.
   No duplicates of existing §1-§5.
+
+---
+
+## CalTopo import progress (2026-12-08)
+
+- GeoJSON rename `name` → `title` fixed (commit 3c739ef).
+- GeoTIFFs re-exported in EPSG:3857 (commit 3c739ef); validation PASS on all 7.
+- Wrong flow found: TIFFs via Map Objects Import button — wrong dialog, "no importable features".
+  Correct path: **Map Sheets** (`+ Add` → Map Sheet). User started the Map Sheet upload 2026-12-08.
