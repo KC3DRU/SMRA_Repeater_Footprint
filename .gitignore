@@ -69,6 +69,7 @@ utils/sdf/usgs2sdf/usgs2sdf
 demFiles/
 coverageMaps/
 SMRA_Repeaters/
+CalTopo_exports/
 
 # Stray QGIS runtime artifacts
 symbology-style.db
