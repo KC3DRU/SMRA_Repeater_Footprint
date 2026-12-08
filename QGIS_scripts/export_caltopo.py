@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Export CalTopo-ready RGBA GeoTIFFs + repeater sites GeoJSON.
+
+Reads the 7 *_intensity.tif rasters in SMRA_Repeaters/ and writes:
+  - CalTopo_exports/<stem>_propagation.tif (RGBA, stepped ramp, alpha=0 for nodata)
+  - CalTopo_exports/Repeater_Sites.geojson (4 site features)
+"""
+
+import hashlib
+import json
+import os
+import sys
+from osgeo import gdal
+
+import numpy as np
+
+gdal.UseExceptions()
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_DIR = os.path.join(REPO, "SMRA_Repeaters")
+OUT_DIR = os.path.join(REPO, "CalTopo_exports")
+
+# label (caltopo name suffix), file stem, source file, palette (class 0..3 -> RGB)
+SOURCES = [
+    ("Lambs Gap 443", "LambsGap_440", "LambsGap_440_intensity.tif",
+     [(214, 226, 245), (153, 176, 213), (91, 126, 182), (30, 76, 151)]),
+    ("3 Squares Hollow 146", "3SquaresHollow_146", "3SquaresHollow_146_intensity.tif",
+     [(251, 227, 206), (240, 184, 144), (229, 140, 83), (218, 88, 21)]),
+    ("3 Squares Hollow 444", "3SquaresHollow_440", "3SquaresHollow_440_intensity.tif",
+     [(251, 227, 206), (240, 184, 144), (229, 140, 83), (218, 88, 21)]),
+    ("South Mtn 143", "SouthMtn_143", "SouthMtn_143_intensity.tif",
+     [(248, 210, 206), (231, 161, 159), (214, 111, 109), (197, 62, 61)]),
+    ("South Mtn 440", "SouthMtn_440", "SouthMtn_440_intensity.tif",
+     [(248, 210, 206), (231, 161, 159), (214, 111, 109), (197, 62, 61)]),
+    ("EOC 146", "EOC_146", "EOC_intensity.tif",
+     [(229, 216, 240), (190, 166, 210), (152, 115, 179), (110, 64, 148)]),
+    ("EOC 440", "EOC_440", "EOC_440_intensity.tif",
+     [(229, 216, 240), (190, 166, 210), (152, 115, 179), (110, 64, 148)]),
+]
+
+SITES = [
+    {"name": "Lambs Gap", "lon": -77.006999, "lat": 40.30553, "type": "Repeater",
+     "freqs": "440", "erp_w": 100, "txh_ft": 140, "rxh_ft": 6},
+    {"name": "3 Squares Hollow", "lon": -77.5326261, "lat": 40.2215091, "type": "Repeater",
+     "freqs": "146, 440", "erp_w": 100, "txh_ft": 100, "rxh_ft": 6},
+    {"name": "South Mtn", "lon": -77.223957, "lat": 40.078253, "type": "Repeater",
+     "freqs": "143, 440", "erp_w": 100, "txh_ft": 126, "rxh_ft": 6},
+    {"name": "EOC 2M Tower", "lon": -77.159674, "lat": 40.212942, "type": "EOC",
+     "freqs": "146, 440", "erp_w": 50, "txh_ft": 100, "rxh_ft": 6},
+]
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def export_tif(label, stem, src_name, palette):
+    src_path = os.path.join(SRC_DIR, src_name)
+    out_path = os.path.join(OUT_DIR, f"{stem}_propagation.tif")
+
+    src = gdal.Open(src_path)
+    if src is None:
+        raise RuntimeError(f"cannot open {src_path}")
+    w, h = src.RasterXSize, src.RasterYSize
+    geo = src.GetGeoTransform()
+    proj = src.GetProjection()
+    band = src.GetRasterBand(1)
+    data = band.ReadAsArray()  # uint8, h x w
+    nodata = band.GetNoDataValue()
+    if nodata is None:
+        nodata = 255
+
+    nodata_mask = (data == nodata)
+    rgb = np.zeros((h, w, 3), dtype=np.uint8)
+    for cls in range(4):
+        mask = data == cls
+        rgb[mask, 0] = palette[cls][0]
+        rgb[mask, 1] = palette[cls][1]
+        rgb[mask, 2] = palette[cls][2]
+    alpha = np.where(nodata_mask, 0, 255).astype(np.uint8)
+
+    driver = gdal.GetDriverByName("GTiff")
+    out = driver.Create(out_path, w, h, 4, gdal.GDT_Byte,
+                        options=["COMPRESS=DEFLATE", "TILED=YES",
+                                 "BLOCKXSIZE=256", "BLOCKYSIZE=256"])
+    out.SetGeoTransform(geo)
+    out.SetProjection(proj)
+    # copy useful metadata
+    src_meta = src.GetMetadata() or {}
+    for k in src_meta:
+        out.SetMetadataItem(k, src_meta[k])
+    out.GetRasterBand(1).WriteArray(rgb[:, :, 0])
+    out.GetRasterBand(2).WriteArray(rgb[:, :, 1])
+    out.GetRasterBand(3).WriteArray(rgb[:, :, 2])
+    out.GetRasterBand(4).WriteArray(alpha)
+    out.FlushCache()
+    out = None
+
+    # --- validate / re-read ---
+    out_r = gdal.Open(out_path)
+    raster_w, raster_h = out_r.RasterXSize, out_r.RasterYSize
+    out_proj = out_r.GetProjection()
+    srs_wkt = out_r.GetSpatialRef()
+    src_srs = src.GetSpatialRef()
+    try:
+        same_crs = srs_wkt.IsSame(src_srs)
+    except Exception:
+        same_crs = False
+    try:
+        auth = srs_wkt.GetAuthorityCode(None)
+    except Exception:
+        auth = None
+    srs_str = srs_wkt.ExportToWkt() if srs_wkt is not None else ""
+    if auth is None:
+        auth = "4326" if "4326" in srs_str else None
+    auth_ok = (auth in ("4326", "EPSG:4326")) and same_crs
+    g = out_r.GetGeoTransform()
+    ok_geo = all(abs(a - b) <= max(abs(a), abs(b)) * 1e-12 or abs(a - b) < 1e-12
+                 for a, b in zip(geo, g))
+    b1, b2, b3, b4 = (out_r.GetRasterBand(i).ReadAsArray() for i in (1, 2, 3, 4))
+    alpha_out = b4
+    n_nodata_out = int((alpha_out == 0).sum())
+    n_nodata_src = int(nodata_mask.sum())
+
+    size_mb = os.path.getsize(out_path) / (1024 * 1024)
+    nodata_pct = 100.0 * n_nodata_src / (w * h)
+    sha = sha256_file(out_path)
+
+    checks = {
+        "width==source": raster_w == w,
+        "height==source": raster_h == h,
+        "authid==EPSG:4326": auth_ok,
+        "geotransform match": ok_geo,
+        "band count == 4": out_r.RasterCount == 4,
+        "nodata alpha==0 match (+-1)": abs(n_nodata_out - n_nodata_src) <= 1,
+        "size < 40MB": size_mb < 40.0,
+    }
+    all_ok = all(checks.values())
+    print(f"[{label}] {src_name} -> {os.path.basename(out_path)}")
+    print(f"  sha256: {sha}")
+    print(f"  size_mb: {size_mb:.2f}  nodata %: {nodata_pct:.2f}  nodata_out/src: {n_nodata_out}/{n_nodata_src}")
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}")
+    print(f"  => {'PASS' if all_ok else 'FAIL'}")
+    return {"label": label, "path": out_path, "sha256": sha,
+            "size_mb": size_mb, "nodata_pct": nodata_pct, "all_ok": all_ok}
+
+
+def export_geojson():
+    features = []
+    for s in SITES:
+        props = {
+            "name": s["name"],
+            "type": s["type"],
+            "freqs": s["freqs"],
+            "erp_w": s["erp_w"],
+            "txh_ft": s["txh_ft"],
+            "rxh_ft": s["rxh_ft"],
+            "lat": round(s["lat"], 6),
+            "lon": round(s["lon"], 6),
+        }
+        feat = {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [s["lon"], s["lat"]]},
+            "properties": props,
+        }
+        features.append(feat)
+
+    fc = {"type": "FeatureCollection", "name": "Repeater Sites",
+          "crs": {"type": "name", "properties": {"name": "EPSG:4326"}},
+          "features": features}
+    out_path = os.path.join(OUT_DIR, "Repeater_Sites.geojson")
+    with open(out_path, "w") as f:
+        json.dump(fc, f, indent=2)
+
+    with open(out_path) as f:
+        parsed = json.load(f)
+
+    print(f"[GeoJSON] {os.path.basename(out_path)}")
+    print(f"  sha256: {sha256_file(out_path)}")
+    print(f"  features: {len(parsed['features'])} (type={parsed['type']})")
+    ok = True
+    for feat in parsed["features"]:
+        g = feat["geometry"]
+        p = feat["properties"]
+        lon, lat = g["coordinates"]
+        checks = [
+            g["type"] == "Point",
+            len(g["coordinates"]) == 2,
+            p["name"] in [s["name"] for s in SITES],
+            p["type"] in ("Repeater", "EOC"),
+            abs(lon - p["lon"]) < 1e-6 and abs(lat - p["lat"]) < 1e-6,
+            -180 <= lon <= 180 and -90 <= lat <= 90,
+        ]
+        status = "PASS" if all(checks) else "FAIL"
+        if not all(checks):
+            ok = False
+        print(f"  {status}  {p['name']:<20} type={p['type']:<9} freqs={p['freqs']:<11} erp={p['erp_w']}W txh={p['txh_ft']}ft rxh={p['rxh_ft']}ft  ({lon:.6f}, {lat:.6f})")
+    print(f"  => {'PASS' if ok else 'FAIL'}")
+    return {"path": out_path, "sha256": sha256_file(out_path), "all_ok": ok}
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    results = []
+    for label, stem, src_name, palette in SOURCES:
+        results.append(export_tif(label, stem, src_name, palette))
+    gj = export_geojson()
+
+    # summary
+    print()
+    print("=== SUMMARY ===")
+    for r in results:
+        print(f"{os.path.basename(r['path']):<42} {'PASS' if r['all_ok'] else 'FAIL'}  {r['size_mb']:.2f} MB  {r['nodata_pct']:.2f}% nodata")
+    print(f"{os.path.basename(gj['path']):<42} {'PASS' if gj['all_ok'] else 'FAIL'}")
+    all_ok = all(r["all_ok"] for r in results) and gj["all_ok"]
+
+    files = sorted(os.listdir(OUT_DIR))
+    print(f"\nCalTopo_exports/ contains {len(files)} files (expected 8): {files}")
+    files_ok = len(files) == 8
+
+    print()
+    print("PY-CALTOPO-DONE")
+    print("sha256 of each file:")
+    for f in files:
+        print(f"  {sha256_file(os.path.join(OUT_DIR, f))}  {f}")
+
+    if not (all_ok and files_ok):
+        print("RESULT: FAIL")
+        sys.exit(1)
+    print("RESULT: PASS")
+
+
+if __name__ == "__main__":
+    main()

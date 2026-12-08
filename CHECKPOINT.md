@@ -35,3 +35,20 @@
 - Preview re-rendered; visibility flags unchanged (flagship South Mtn 143 visible; others hidden)
 - 11:19 3D: ramp rebuilt at 11:11 as class-index rasters (single-pixel white at antenna cell = cosmetic)
 - 2026-12-07 13:52: -110 cut + dBm labels + collapsed layers committed (40022c9)
+
+---
+
+## CalTopo exports (2026-12-07) — lead-owned
+
+Phase: export files for the CalTopo map (user will import tomorrow AM).
+
+- `QGIS_scripts/export_caltopo.py` (new, tracked) — reads the 7 `*_intensity.tif`
+  class-index rasters, renders each as an RGBA GeoTIFF (4-class stepped ramp,
+  nodata -> alpha 0), keeps source CRS/geotransform exactly, DEFLATE + tiled,
+  prints sha256/nodata% per file, exits non-zero if any check fails.
+- `CalTopo_exports/` (gitignored) — 7 `.tif` + `Repeater_Sites.geojson` (4 sites:
+  Lambs Gap, 3SH, South Mtn, EOC 2M Tower; WGS84 [lon, lat]; name/type/freqs/
+  erp/txh/rxh/lat/lon in properties).
+- QA performed by lead: CRS=EPSG:4326, geotransform preserved, coverage centroid
+  within 34 m of each antenna, all files < 40 MB (largest 2.4 MB).
+- Not committed: CalTopo_exports/ stays untracked by design.

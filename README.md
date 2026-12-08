@@ -41,6 +41,28 @@ Footers carry KC3DRU, the current date, and the Pi.Dev / Inkling-2-Mini attribut
 
 Full redo guide (all 5 commands, provenance, prerequisites): [docs/REDO_INSTRUCTIONS.md](docs/REDO_INSTRUCTIONS.md)
 
+## CalTopo exports
+
+`python3 QGIS_scripts/export_caltopo.py` produces `CalTopo_exports/` (gitignored):
+
+- 7 RGBA GeoTIFFs — one per site x frequency combination — with the exact stepped color ramp baked
+  in (class 0 pale = weak, class 3 dark = strong, nodata = transparent alpha 0), EPSG:4326 with the
+  source geotransform preserved, DEFLATE-compressed, each well under CalTopo's 40 MB map-sheet limit.
+  Names: `LambsGap_440_propagation.tif`, `3SquaresHollow_146_propagation.tif`,
+  `3SquaresHollow_440_propagation.tif`, `SouthMtn_143_propagation.tif`,
+  `SouthMtn_440_propagation.tif`, `EOC_146_propagation.tif`, `EOC_440_propagation.tif`.
+- `Repeater_Sites.geojson` — 4 WGS84 markers (3 repeaters + EOC 2M Tower) with names and metadata
+  (type, frequency(ies), ERP, antenna heights, lat/lon).
+
+**Import into CalTopo** (needs a Pro/Desktop/Team account): upload the `.tif`s via the
+**+ Add → Map Sheet** flow — CalTopo auto-aligns files with geospatial info (the GeoTIFFs carry
+`EPSG:4326` with axis-aware axis mapping 2,1, so no manual alignment is needed). Import the
+GeoJSON via **Map Objects → Import** (markers and folders are preserved).
+
+Each map sheet is a toggleable object in the Map Sheets folder; sites appear in their own folder.
+This is the exact recipe that avoids the old manual-alignment offset problem — do not hand-crop or
+re-encode these exports; import them as-is.
+
 ## Layer inventory (SMRA_Repeaters.qgz, EPSG:3857)
 
 | Layer | What it is |
