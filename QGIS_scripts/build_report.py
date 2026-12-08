@@ -7,6 +7,9 @@ Pages (US Letter landscape, 11 in wide x 8.5 in high):
   page 3 - Propagation Modeling & Software
   pages 4-10 - one page per repeater/freq combination (map zooms to contain the 8 counties)
 
+Base 70 cm frequencies (443/444/440/440) are shown on every combo page. The rendered rasters
+are the 440 MHz simulations (labels/reports show the actual operating frequencies).
+
 Report pages show county lines + propagation rasters only — no basemap — for maximum contrast.
 
 Run from repo root:  python3 QGIS_scripts/build_report.py
@@ -32,9 +35,9 @@ COVER_SUBTITLE = "South Mountain Radio Amateurs · N3TWT.org"
 PAGE_W_IN, PAGE_H_IN = 11.0, 8.5
 
 COMBOS = [
-    ("Lambs Gap — 440 MHz",        "80 - Lambs Gap 443",        40.30553,  -77.006999,  440, 100, 140, 6, "Lambs Gap"),
+    ("Lambs Gap — 443 MHz",        "80 - Lambs Gap 443",        40.30553,  -77.006999,  443, 100, 140, 6, "Lambs Gap"),
     ("3 Squares Hollow — 146 MHz", "80 - 3 Squares Hollow 146", 40.2215091, -77.5326261,  146, 100, 100, 6, "3 Squares Hollow"),
-    ("3 Squares Hollow — 440 MHz", "80 - 3 Squares Hollow 444", 40.2215091, -77.5326261,  440, 100, 100, 6, "3 Squares Hollow"),
+    ("3 Squares Hollow — 444 MHz", "80 - 3 Squares Hollow 444", 40.2215091, -77.5326261,  444, 100, 100, 6, "3 Squares Hollow"),
     ("South Mtn — 143 MHz",        "80 - South Mtn 143",        40.078253,  -77.223957,  143, 100, 126, 6, "South Mtn"),
     ("South Mtn — 440 MHz",        "80 - South Mtn 440",        40.078253,  -77.223957,  440, 100, 126, 6, "South Mtn"),
     ("EOC — 146 MHz",              "90 - EOC",                  40.212942,  -77.159674,  146,  50, 100, 6, "EOC (ref)"),
@@ -217,6 +220,8 @@ def main():
     add_text(2, "Signal Server v4.0 (master 7f6242a), built from this repo.",
              10, 30, page_w_mm - 20, 9, size=14, bold=True)
     add_text(2,
+             "Base 70 cm frequencies: Lambs Gap 443 MHz, 3 Squares Hollow 444 MHz, South Mtn 440 MHz, EOC 440 MHz.\n"
+             "Labels and report pages use these base frequencies; the 70 cm rasters were simulated at 440 MHz (a 70 cm vs 2 M comparison).\n"
              "Model: ITM_LR (default) — farmland, dielectric ε = 15.0, ground σ = 0.005 S/m. dBm output mode; ERP in watts. -R 45.\n"
              "Resolution: -res 3600 (3600 pixels per degree — ~25–31 m per pixel at the sites' latitude).\n"
              "Wrapper: ./run_signal.sh — signalserver → .ppm → gdal_translate → GeoTIFF (EPSG:4326).\n"
@@ -234,7 +239,7 @@ def main():
         page_idx = 3 + idx
         add_text(page_idx, title, 10, 6, page_w_mm - 20, 10, size=16, bold=True)
         add_text(page_idx,
-                 f"{site}   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft",
+                 f"{site}   ·   {freq} MHz   ·   {lat:.6f}, {lon:.6f}   ·   ERP {erp} W   ·   txh {txh} ft   ·   rxh {rxh} ft",
                  10, 17.5, page_w_mm - 20, 5, size=10, color=META_COLOR)
 
         # map frame aspect matches the county extent, so the full 8-county map is visible

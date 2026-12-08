@@ -22,7 +22,7 @@
 
 ## 🗺️ The big picture
 
-Seven coverage rasters — **Lambs Gap 440 · 3 Squares Hollow 146/440 · South Mtn 143/440 · EOC 146/440** —
+Seven coverage rasters — **Lambs Gap 443 · 3 Squares Hollow 146/444 · South Mtn 143/440 · EOC 146/440** —
 computed with the Signal Server propagation simulator over the 8-county SMRA service area
 (Adams · Cumberland · Dauphin · Franklin · Juniata · Lancaster · Perry · York).
 Each map is a **single-hue stepped ramp** (pale = weak, dark = strong) on a grayscale OpenTopo background,
@@ -74,15 +74,17 @@ python3 QGIS_scripts/export_caltopo.py
 
 ## 📡 The antennas
 
-| Site | Freq | ERP | Height | Rx height | Status |
-|------|------|-----|--------|-----------|--------|
-| **Lambs Gap** | 440 MHz | 100 W | 140 ft | 6 ft | ✅ 440 (label 443 is display-only) |
-| **3 Squares Hollow** | 146 / 440 MHz | 100 W | 100 ft | 6 ft | ✅ 146 / 440 (label 444 is display-only) |
-| **South Mtn** *(flagship)* | 143 / 440 MHz | 100 W | 126 ft | 6 ft | ✅ 143 / 440 |
-| **EOC 2M Tower** | 146 / 440 MHz | 50 W | 100 ft | 6 ft | ✅ 146 / 440 |
+| Site | Base freq | ERP | Height | Rx height | Status |
+|------|-----------|-----|--------|-----------|--------|
+| **Lambs Gap** | **443 MHz** | 100 W | 140 ft | 6 ft | ✅ simulated 440 MHz (443 shown on reports) |
+| **3 Squares Hollow** | 146 / **444 MHz** | 100 W | 100 ft | 6 ft | ✅ 146 / simulated 440 MHz (444 shown on reports) |
+| **South Mtn** *(flagship)* | 143 / **440 MHz** | 100 W | 126 ft | 6 ft | ✅ 143 / 440 (base = simulated) |
+| **EOC 2M Tower** | 146 / **440 MHz** | 50 W | 100 ft | 6 ft | ✅ 146 / 440 (base = simulated) |
 
-> Signal Server runs 440 MHz for Lambs Gap and 3 Squares Hollow (labels 443/444 are display-name
-> only — the underlying runs are at 440 MHz).
+> **Base 70 cm frequencies are 443 MHz (Lambs Gap) and 444 MHz (3 Squares Hollow).**
+> The 70 cm rasters were simulated at 440 MHz to compare 70 cm vs 2 M propagation — the 443/444
+> figures appear on the reports, in the layer names and in the table above. South Mtn and EOC are
+> genuinely 440 MHz.
 
 ---
 
