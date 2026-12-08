@@ -42,7 +42,7 @@ laid out over county lines and red-marker towers.
 |----------|-------------------|
 | `SMRA_Repeaters.qgz` | Interactive map: flagship South Mtn 143 on open, other rasters one toggle away — 4-class stepped ramps, radio-tower markers, grayscale basemap |
 | `SMRA_Repeaters/SMRA_Repeater_Coverage_Report.pdf` | US Letter landscape print report: cover, Methodology, full software spec, one page per site × frequency |
-| `CalTopo_exports/` | 7 RGBA GeoTIFFs (auto-align Map Sheets) + `Repeater_Sites.geojson` (4 named sites) for CalTopo import |
+| `CalTopo_exports/` | 7 RGBA GeoTIFFs (auto-align Map Sheets) + `Repeater_Sites.geojson` (4 named sites) + `County_Lines.geojson` (8 counties) for CalTopo import |
 | `SMRA_Repeaters/` | Source rasters (RGB), intensity rasters (uint8 class index), `.dcf` palettes, repeater sites, county lines |
 | `docs/REDO_INSTRUCTIONS.md` | Provenance: every command, every site, DEM/CRS details, honest caveats |
 
@@ -126,6 +126,8 @@ Map Objects side bar (that one only accepts GPX/KML/GeoJSON, and a TIFF there gi
    (`help@caltopo.com`), not something to "fix" by re-exporting.
 2. **Sites** — `Import` (Map Objects side bar) → pick `Repeater_Sites.geojson`. The `title`
    property supplies the labels; the 4 markers land in the Marker folder.
+3. **County lines** — `Import` → pick `County_Lines.geojson`. One LineString per county,
+   `title` = "<Name> County", closed rings (first == last point), EPSG:4326.
 
 
 ---

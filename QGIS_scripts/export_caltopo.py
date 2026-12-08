@@ -11,7 +11,7 @@ import json
 import os
 import subprocess
 import sys
-from osgeo import gdal
+from osgeo import gdal, ogr, osr
 
 import numpy as np
 
@@ -210,12 +210,102 @@ def export_geojson():
     return {"path": out_path, "sha256": sha256_file(out_path), "all_ok": ok}
 
 
+
+
+def export_county_lines():
+    src = os.path.join(SRC_DIR, "county_lines.gpkg")
+    out_path = os.path.join(OUT_DIR, "County_Lines.geojson")
+    tmp_path = out_path + ".raw.geojson"
+
+    # ogr2ogr performs the 3857->4326 reprojection correctly (the in-process
+    # CoordinateTransformation in this GDAL build returns swapped coordinates).
+    subprocess.run(
+        ["ogr2ogr", "-q", "-f", "GeoJSON", "-t_srs", "EPSG:4326", tmp_path, src, "county_lines"],
+        check=True,
+    )
+    with open(tmp_path) as f:
+        raw = json.load(f)
+    os.unlink(tmp_path)
+
+    expected = {"42001", "42041", "42043", "42055", "42067", "42071", "42099", "42133"}
+    features = []
+    seen = set()
+    for rf in raw["features"]:
+        props = rf.get("properties") or {}
+        name = props.get("NAME") or ""
+        geoid = str(props.get("GEOID") or "")
+        seen.add(geoid)
+        geom = rf["geometry"]
+        rings = []
+        if geom["type"] == "MultiPolygon":
+            for part in geom["coordinates"]:
+                rings.extend(part)
+        elif geom["type"] == "Polygon":
+            rings.extend(geom["coordinates"])
+        else:
+            raise RuntimeError(f"unexpected geometry type {geom['type']} for {name}")
+        for ring in rings:
+            coords = [list(pt) for pt in ring]
+            if coords and coords[0] != coords[-1]:
+                coords.append(coords[0])
+            features.append({
+                "type": "Feature",
+                "properties": {
+                    "title": f"{name} County",
+                    "name": name,
+                    "geoid": geoid,
+                    "type": "County",
+                },
+                "geometry": {"type": "LineString", "coordinates": coords},
+            })
+
+    fc = {"type": "FeatureCollection", "name": "SMRA County Lines",
+          "crs": {"type": "name", "properties": {"name": "EPSG:4326"}},
+          "features": features}
+    with open(out_path, "w") as f:
+        json.dump(fc, f, indent=2)
+
+    with open(out_path) as f:
+        parsed = json.load(f)
+
+    print(f"[County Lines] {os.path.basename(out_path)}")
+    print(f"  features: {len(parsed['features'])} (type={parsed['type']})")
+    ok = True
+    for feat in parsed["features"]:
+        g = feat["geometry"]
+        p = feat["properties"]
+        coords = g["coordinates"]
+        lons = [c[0] for c in coords]
+        lats = [c[1] for c in coords]
+        checks = [
+            g["type"] == "LineString",
+            len(coords) >= 4,
+            coords[0] == coords[-1],
+            p["title"] == f"{p['name']} County",
+            p["geoid"] in expected,
+            -180 <= min(lons) and max(lons) <= 180,
+            -90 <= min(lats) and max(lats) <= 90,
+            # PA bounds — catches a lon/lat swap (the real trap here)
+            38.5 < min(lats) and max(lats) < 41.5,
+            -79.5 < min(lons) and max(lons) < -75.0,
+        ]
+        status = "PASS" if all(checks) else "FAIL"
+        if not all(checks):
+            ok = False
+        print(f"  {status}  {p['title']:<22} pts={len(coords):<6} bbox=({min(lats):.4f}..{max(lats):.4f}N, {min(lons):.4f}..{max(lons):.4f}W)")
+    ok = ok and (seen == expected)
+    print(f"  feature set == 8 counties: {'PASS' if seen == expected else 'FAIL'} ({len(seen)} seen)")
+    print(f"  => {'PASS' if ok else 'FAIL'}")
+    return {"path": out_path, "sha256": sha256_file(out_path), "all_ok": ok}
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     results = []
     for label, stem, src_name, palette in SOURCES:
         results.append(export_tif(label, stem, src_name, palette))
     gj = export_geojson()
+    cl = export_county_lines()
 
     # summary
     print()
@@ -223,11 +313,12 @@ def main():
     for r in results:
         print(f"{os.path.basename(r['path']):<42} {'PASS' if r['all_ok'] else 'FAIL'}  {r['size_mb']:.2f} MB  {r['nodata_pct']:.2f}% nodata")
     print(f"{os.path.basename(gj['path']):<42} {'PASS' if gj['all_ok'] else 'FAIL'}")
-    all_ok = all(r["all_ok"] for r in results) and gj["all_ok"]
+    print(f"{os.path.basename(cl['path']):<42} {'PASS' if cl['all_ok'] else 'FAIL'}")
+    all_ok = all(r["all_ok"] for r in results) and gj["all_ok"] and cl["all_ok"]
 
     files = sorted(os.listdir(OUT_DIR))
-    print(f"\nCalTopo_exports/ contains {len(files)} files (expected 8): {files}")
-    files_ok = len(files) == 8
+    print(f"\nCalTopo_exports/ contains {len(files)} files (expected 9): {files}")
+    files_ok = len(files) == 9
 
     print()
     print("PY-CALTOPO-DONE")
