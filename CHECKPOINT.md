@@ -52,3 +52,19 @@ Phase: export files for the CalTopo map (user will import tomorrow AM).
 - QA performed by lead: CRS=EPSG:4326, geotransform preserved, coverage centroid
   within 34 m of each antenna, all files < 40 MB (largest 2.4 MB).
 - Not committed: CalTopo_exports/ stays untracked by design.
+
+---
+
+## Phase 3 — skill audit + README (2026-12-07) — lead-owned
+
+- **Modern README** (`c0f9dcc`): hero image (flagship 143), logo, badges, artifact matrix,
+  ramp recipe, repo layout, antenna/freq table. smra_logo.png + docs/hero-preview.png now
+  tracked (whitelisted under `*.png` ignore).
+- **Skill audit** (worker t40, 357-line proposal): `briefs/WP-SKILL-PROPOSAL.md` — 20 findings
+  (Signal-Server: palette-decode, class-index uint8, grayscale OpenTopo basemap, CRS discipline,
+  flagship+collapse, multipage layout math, RGBA GeoTIFF CalTopo exports; smraMap: QgsLayoutItemMap
+  setExtent bug → PIL-composed pages, ink-measurement gate discipline, privacy-scrub in memory).
+- **Skill appended** (lead): qgis-headless-gis §9 — 9.1 decode → class-index rasters; 9.2 stepped
+  single-hue ramps; 9.3 grayscale OpenTopo basemap; 9.4 project conventions; 9.5 layout-path
+  multipage report; 9.6 smraMap-style page composition; 9.7 RGBA GeoTIFF + GeoJSON exports.
+  No duplicates of existing §1-§5.
