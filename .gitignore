@@ -55,8 +55,10 @@ output/
 # VSCode
 .vscode/
 
-# Images
+# Images (tracked README assets are whitelisted)
 *.png
+!docs/hero-preview.png
+!smra_logo.png
 *.kmz
 *.tiff
 
