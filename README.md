@@ -110,7 +110,9 @@ RGB raster ──nearest .dcf color──▶ dBm ──intensity=(dBm+150)/150�
 | EOC | Purple | `#f2e9fb` → `#5f2a86` |
 
 The same stepped drawing discipline drives both the QGIS project (`QgsPalettedRasterRenderer`) and
-the CalTopo GeoTIFF exports (`export_caltopo.py`, RGBA, alpha 0 on nodata).
+the CalTopo GeoTIFF exports (`export_caltopo.py`, RGBA, alpha 0 on nodata). The CalTopo GeoTIFFs are
+warped to **EPSG:3857** (CalTopo's Map Sheet importer requires it) and re-validated after each run;
+the sites GeoJSON carries a `title` property (the field CalTopo uses for labels) alongside `name`.
 
 ---
 

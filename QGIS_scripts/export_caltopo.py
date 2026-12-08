@@ -9,6 +9,7 @@ Reads the 7 *_intensity.tif rasters in SMRA_Repeaters/ and writes:
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from osgeo import gdal
 
@@ -100,49 +101,52 @@ def export_tif(label, stem, src_name, palette):
     out.FlushCache()
     out = None
 
+    # --- reproject to EPSG:3857 for CalTopo's Map Sheet importer ---
+    warp_tmp = out_path + ".4326.tif"
+    os.replace(out_path, warp_tmp)
+    subprocess.run(
+        ["gdalwarp", "-q", "-t_srs", "EPSG:3857", "-r", "near",
+         "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES",
+         "-co", "BLOCKXSIZE=256", "-co", "BLOCKYSIZE=256",
+         warp_tmp, out_path],
+        check=True,
+    )
+    os.unlink(warp_tmp)
+
     # --- validate / re-read ---
     out_r = gdal.Open(out_path)
     raster_w, raster_h = out_r.RasterXSize, out_r.RasterYSize
-    out_proj = out_r.GetProjection()
     srs_wkt = out_r.GetSpatialRef()
-    src_srs = src.GetSpatialRef()
-    try:
-        same_crs = srs_wkt.IsSame(src_srs)
-    except Exception:
-        same_crs = False
     try:
         auth = srs_wkt.GetAuthorityCode(None)
     except Exception:
         auth = None
     srs_str = srs_wkt.ExportToWkt() if srs_wkt is not None else ""
     if auth is None:
-        auth = "4326" if "4326" in srs_str else None
-    auth_ok = (auth in ("4326", "EPSG:4326")) and same_crs
-    g = out_r.GetGeoTransform()
-    ok_geo = all(abs(a - b) <= max(abs(a), abs(b)) * 1e-12 or abs(a - b) < 1e-12
-                 for a, b in zip(geo, g))
+        auth = "3857" if "3857" in srs_str else None
+    auth_ok = auth in ("3857", "EPSG:3857")
     b1, b2, b3, b4 = (out_r.GetRasterBand(i).ReadAsArray() for i in (1, 2, 3, 4))
     alpha_out = b4
     n_nodata_out = int((alpha_out == 0).sum())
-    n_nodata_src = int(nodata_mask.sum())
+    nodata_frac_out = n_nodata_out / (raster_w * raster_h)
+    # warp only re-rasterizes; expect almost the same transparent fraction
+    nodata_frac_src = float(nodata_mask.sum()) / (w * h)
+    nodata_pct = 100.0 * nodata_frac_src
 
     size_mb = os.path.getsize(out_path) / (1024 * 1024)
-    nodata_pct = 100.0 * n_nodata_src / (w * h)
     sha = sha256_file(out_path)
 
     checks = {
-        "width==source": raster_w == w,
-        "height==source": raster_h == h,
-        "authid==EPSG:4326": auth_ok,
-        "geotransform match": ok_geo,
+        "authid==EPSG:3857": auth_ok,
         "band count == 4": out_r.RasterCount == 4,
-        "nodata alpha==0 match (+-1)": abs(n_nodata_out - n_nodata_src) <= 1,
+        "size > 0": os.path.getsize(out_path) > 10000,
         "size < 40MB": size_mb < 40.0,
+        "nodata frac approx (+-5)": abs(nodata_frac_out - nodata_frac_src) < 0.05,
     }
     all_ok = all(checks.values())
-    print(f"[{label}] {src_name} -> {os.path.basename(out_path)}")
+    print(f"[{label}] -> {os.path.basename(out_path)} (EPSG:3857)")
     print(f"  sha256: {sha}")
-    print(f"  size_mb: {size_mb:.2f}  nodata %: {nodata_pct:.2f}  nodata_out/src: {n_nodata_out}/{n_nodata_src}")
+    print(f"  size_mb: {size_mb:.2f}  nodata %: {nodata_pct:.2f}  out/src: {nodata_frac_out:.3f} (was {nodata_frac_src:.3f})")
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}")
     print(f"  => {'PASS' if all_ok else 'FAIL'}")
@@ -154,6 +158,7 @@ def export_geojson():
     features = []
     for s in SITES:
         props = {
+            "title": s["name"],  # CalTopo reads "title" for map-object labels
             "name": s["name"],
             "type": s["type"],
             "freqs": s["freqs"],
@@ -192,6 +197,7 @@ def export_geojson():
             g["type"] == "Point",
             len(g["coordinates"]) == 2,
             p["name"] in [s["name"] for s in SITES],
+            p["title"] == p["name"],
             p["type"] in ("Repeater", "EOC"),
             abs(lon - p["lon"]) < 1e-6 and abs(lat - p["lat"]) < 1e-6,
             -180 <= lon <= 180 and -90 <= lat <= 90,
