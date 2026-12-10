@@ -59,6 +59,7 @@ output/
 *.png
 !docs/hero-preview.png
 !smra_logo.png
+!docs/images/*.png
 *.kmz
 *.tiff
 
