@@ -71,7 +71,8 @@ utils/sdf/usgs2sdf/usgs2sdf
 # Local data artifacts (not committed)
 demFiles/
 coverageMaps/
-SMRA_Repeaters/
+SMRA_Repeaters/*
+!SMRA_Repeaters/SMRA_Repeater_Coverage_Report.pdf
 CalTopo_exports/
 
 # Stray QGIS runtime artifacts
